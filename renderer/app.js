@@ -184,11 +184,12 @@ bar.addEventListener('mouseleave', () => {
 });
 
 bar.addEventListener('click', (e) => {
+  // rail: a click on a visible icon launches it directly; anywhere else opens the panel
+  const t = state !== 'idle' && e.target.closest('[data-m]');
+  if (t && (state === 'open' || e.target.closest('.row__rail')?.childElementCount)) return go(t);
+  if (state !== 'idle' && e.target.closest('#settings')) return window.orbit.send('openConfig');
   if (state !== 'open') { e.preventDefault(); e.stopPropagation(); setState('open'); $('#q')?.focus(); return; }
-  const t = e.target.closest('[data-m]');
-  if (t) return go(t);
   if (e.target.closest('#pin')) { pinned = !pinned; e.target.closest('#pin').setAttribute('aria-pressed', pinned); }
-  if (e.target.closest('#settings')) window.orbit.send('openConfig');
 }, true);
 
 function go(el) {
