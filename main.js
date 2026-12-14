@@ -244,13 +244,28 @@ async function moveConfig() {
 }
 
 /* ---------- updates (installed build only; the portable exe has no updater) ---------- */
+let updater, offered;
 function updates(manual) {
   if (!app.isPackaged || process.env.PORTABLE_EXECUTABLE_DIR) {
     if (manual) dialog.showMessageBox({ message: 'Auto-Update gibt es nur in der installierten Version.' });
     return;
   }
-  const { autoUpdater } = require('electron-updater');
-  autoUpdater.checkForUpdatesAndNotify().catch(() => {});
+  if (!updater) {
+    updater = require('electron-updater').autoUpdater;
+    updater.on('update-downloaded', async ({ version }) => {
+      if (version === offered) return;                   // ask once per version; otherwise installs on quit
+      offered = version;
+      const { response } = await dialog.showMessageBox({
+        type: 'info', message: `Orbit ${version} ist bereit.`, detail: 'Jetzt neu starten und installieren?',
+        buttons: ['Neu starten', 'Später'], defaultId: 0, cancelId: 1,
+      });
+      if (response === 0) updater.quitAndInstall(true, true);
+    });
+  }
+  updater.checkForUpdates().then((r) => {
+    if (manual && !r?.isUpdateAvailable) dialog.showMessageBox({ type: 'info', message: `Orbit ${app.getVersion()} ist aktuell.` });
+    else if (manual && offered !== r.updateInfo.version) dialog.showMessageBox({ type: 'info', message: `Update ${r.updateInfo.version} wird geladen …`, detail: 'Du wirst gefragt, sobald es bereit ist.' });
+  }).catch((e) => manual && dialog.showErrorBox('Update fehlgeschlagen', e.message));
 }
 
 function buildTray() {
