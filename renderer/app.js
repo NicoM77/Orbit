@@ -39,7 +39,7 @@ function row(panel, rail, { cls = '', attrs = '', tag = 'div' } = {}) {
   const inner = tag === 'button' ? 'span' : 'div';
   return `<${tag} class="row ${cls}" style="--i:${rowIndex++}" ${attrs}><${inner} class="row__panel">${panel}</${inner}><${inner} class="row__rail">${rail}</${inner}></${tag}>`;
 }
-const head = (title, count) => row(`<span class="head">${esc(title)}${count != null ? `<span class="num">${count}</span>` : ''}</span>`, '', { cls: 'row--head' });
+const head = (title, count, rail = '') => row(`<span class="head">${esc(title)}${count != null ? `<span class="num">${count}</span>` : ''}</span>`, rail, { cls: rail ? 'row--head row--head-icon' : 'row--head' });
 
 function ring(value, color, { text = true } = {}) {
   const len = Math.max(0, Math.min(100, value)) * 1.005;
@@ -62,7 +62,8 @@ const MODULES = {
     { tag: 'button', attrs: `data-m="${esc(m.id)}" data-i="${i}" data-name="${esc(it.name.toLowerCase())}" aria-label="${esc(it.name)}"` },
   )).join(''),
 
-  list: (m) => head(m.title) + `<div data-list="${esc(m.id)}"></div>`,
+  list: (m) => head(m.title, null, m.icon ? `<span class="glyph" data-sum="${esc(m.id)}">${iconHTML(m.icon, m.title)}<i class="badge" hidden></i><i class="run run--live" hidden></i></span>` : '')
+    + `<div class="list" data-list="${esc(m.id)}"></div>`,
 
   charts: (m) => head(m.title) + (m.charts || []).map((c, i) => {
     const tall = c.kind === 'bars' || c.kind === 'line';
@@ -84,6 +85,13 @@ function renderList(id, items) {
     '',
     { tag: 'button', cls: 'row--chart', attrs: `data-m="${esc(id)}" data-i="${i}" data-list-item data-name="${esc(String(it.title).toLowerCase())}"` },
   )).join('') : row(`<span class="meta">${esc(m?.empty || 'Nichts aktiv')}</span>`, '');
+  const sum = document.querySelector(`[data-sum="${CSS.escape(id)}"]`);
+  if (sum) {
+    const waiting = items.filter((it) => it.state === 'waiting' || it.state === 'error').length;
+    sum.querySelector('.badge').hidden = !waiting;
+    sum.querySelector('.badge').textContent = waiting;
+    sum.querySelector('.run').hidden = !items.some((it) => it.state === 'running');
+  }
   spread();
 }
 

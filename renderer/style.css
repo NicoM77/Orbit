@@ -120,7 +120,13 @@ button.row:focus-visible .row__panel { outline: 2px solid var(--accent); outline
 .glyph b { font: 600 14px var(--display); }
 button.row:hover .glyph { background: var(--line2); }
 .run { position: absolute; bottom: 1px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--fg2); }
-.run[hidden] { display: none; }
+.run[hidden], .badge[hidden] { display: none; }
+.run--live { background: var(--running); animation: pulse 1.4s ease-in-out infinite; }
+.badge { position: absolute; top: -3px; right: -5px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; background: var(--waiting); color: #000; font: 700 10px/16px var(--display); font-style: normal; text-align: center; }
+.row--head-icon { min-height: 52px; }
+.row--head-icon .row__rail::after { display: none; }
+.list { overflow: hidden; max-height: 0; transition: max-height .25s var(--shrink); }
+.orbit.is-open .list { max-height: 640px; transition: max-height .6s var(--grow); }
 
 /* rings, bars, charts */
 .ring { width: 36px; height: 36px; }

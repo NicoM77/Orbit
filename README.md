@@ -79,7 +79,7 @@ Apps, Ordner, Dateien, URLs oder Befehle.
 Ein Script liefert die Einträge, z.B. die aktiven Claude-Sessions.
 
 ```json
-{ "type": "list", "title": "Claude · Sessions", "color": "#64d2ff", "script": "sessions.js", "interval": 5000, "max": 4 }
+{ "type": "list", "title": "Claude · Sessions", "color": "#64d2ff", "icon": "spark", "script": "sessions.js", "interval": 5000, "max": 4 }
 ```
 
 ```js
@@ -89,7 +89,7 @@ module.exports = async ({ module, dir, os, fs, path, shell }) => [
 ];
 ```
 
-`state`: `running` (blau, pulsiert), `waiting` (orange), `done` (grün), `error` (rot); erscheint als Punkt vor dem Titel. Listen zeigen sich nur im offenen Panel, nicht in der schmalen Leiste. Ein `target` wie `claude://resume?session=<id>` öffnet die Session in der Claude-App. `time` als Zeitstempel wird zu «jetzt», «4 Min.», …
+`state`: `running` (blau, pulsiert), `waiting` (orange), `done` (grün), `error` (rot); erscheint als Punkt vor dem Titel. Die Einträge zeigen sich nur im offenen Panel. Mit `icon` steht in der schmalen Leiste ein Symbol für das ganze Modul: die orange Zahl zählt `waiting` und `error`, der blaue Punkt erscheint bei `running`. Ein `target` wie `claude://resume?session=<id>` öffnet die Session in der Claude-App. `time` als Zeitstempel wird zu «jetzt», «4 Min.», …
 
 ### Modultyp `charts`
 

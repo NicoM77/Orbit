@@ -56,6 +56,7 @@ async function loadConfig() {
     if (m.type === 'shortcuts') {
       m.items = await Promise.all((m.items || []).map(async (it) => ({ ...it, icon: await iconFor(it.icon, dir, it.target) })));
     }
+    if (m.icon) m.icon = await iconFor(m.icon, dir);   // module icon: shown in the rail for list modules
     modules.push({ ...m, id, dir });
   }
   return { side: 'right', hotkey: 'Control+Alt+Space', autostart: false, accent: '#ff9f0a', interval: 2000, hoverOpen: 5000, ...root, modules };
