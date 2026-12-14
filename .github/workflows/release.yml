@@ -38,11 +38,16 @@ jobs:
 
       - run: npm version ${{ steps.version.outputs.next }} --no-git-tag-version --allow-same-version
 
-      - name: Tag
+      # create the release up front: installer and portable upload in parallel and would otherwise each create one
+      - name: Tag and release
         shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git tag "v${{ steps.version.outputs.next }}"
-          git push origin "v${{ steps.version.outputs.next }}"
+          v="${{ steps.version.outputs.next }}"
+          git tag "v$v"
+          git push origin "v$v"
+          gh release create "v$v" --title "$v" --notes "" --verify-tag
 
       - name: Build and publish
         run: npx electron-builder --win --publish always
