@@ -1,62 +1,111 @@
-# Orbit
+<p align="center">
+  <img src="build/icon.png" width="96" alt="Orbit logo">
+</p>
 
-Dezente, modulare Sidebar für Windows. Im Ruhezustand nur ein kleines Logo am Bildschirmrand; Hover entfaltet die Leiste, Klick (oder 5 s Hover) öffnet das Panel.
+<h1 align="center">Orbit</h1>
 
-## Installation
+<p align="center">
+  A quiet, modular sidebar for the edge of your Windows screen.<br>
+  Apps, live Claude sessions and system charts, one glance away and out of the way the rest of the time.
+</p>
 
-Auf [Releases](https://github.com/NicoM77/Orbit/releases) gibt es zwei Dateien:
+<p align="center">
+  <a href="https://github.com/NicoM77/Orbit/releases/latest"><img src="https://img.shields.io/github/v/release/NicoM77/Orbit?label=download&color=ff9f0a" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-30d158" alt="Windows 10 and 11">
+  <img src="https://img.shields.io/badge/built%20with-Electron-64d2ff" alt="Built with Electron">
+</p>
 
-- `Orbit-Setup-x.y.z.exe`: Installer, **aktualisiert sich selbst** bei neuen Releases.
-- `Orbit-x.y.z-portable.exe`: einzelne EXE ohne Installation, ohne Auto-Update.
+<p align="center">
+  <img src="docs/states.png" alt="Orbit in its three states: idle logo, hover rail, open panel">
+</p>
 
-Die Builds sind nicht signiert; Windows SmartScreen fragt beim ersten Start nach («Weitere Informationen» → «Trotzdem ausführen»).
+## Three states, zero clutter
 
-## Bedienung
+Orbit floats a few pixels from the screen edge and only grows when you ask it to.
 
-| Aktion | Wirkung |
+1. **Idle**: a single logo tile, vertically centred on the edge. Nothing else.
+2. **Hover**: the tile stretches top to bottom into a narrow rail. Click any icon to launch it right away.
+3. **Click** an empty spot (or keep hovering for 5 s): the 360 px panel opens with every module in full.
+
+Move the mouse away, press `Esc` or click elsewhere and it folds back to the logo. The pin keeps it open.
+
+## What is in the panel
+
+<img src="docs/panel.png" align="right" width="300" alt="The open Orbit panel">
+
+**Apps** launch programs, folders, files and URLs. A small dot under an icon means the program is running. Every item can use its own icon.
+
+**Claude sessions** lists your most recent Claude Code sessions with their state: working, waiting for you, or idle. In the rail they collapse into one icon with a badge counting the sessions that wait for you. A click opens the session in the Claude app.
+
+**System** shows CPU, memory and disk as bars, line charts, meters or rings, with a compact ring in the rail.
+
+**Search** filters everything as you type; `Enter` launches the first hit.
+
+Everything is defined by plain files in one folder, so you can add your own modules, icons and scripts, and take the whole setup to another PC.
+
+<br clear="right">
+
+## Install
+
+Grab the latest build from [Releases](https://github.com/NicoM77/Orbit/releases/latest):
+
+| File | What it is |
 |---|---|
-| Maus auf das Logo | Leiste entfaltet sich |
-| Klick auf die Leiste oder 5 s Hover | Panel öffnet sich |
-| `Ctrl+Alt+Space` | Panel öffnen/schliessen, Suche fokussiert |
-| Tippen + `Enter` | Ersten Treffer starten |
-| `Esc`, wegklicken | Zurück zum Logo |
-| Tray-Icon (Rechtsklick) | Konfig öffnen, wechseln, exportieren, importieren, Updates |
+| `Orbit-Setup-x.y.z.exe` | Installer. Starts with Windows and **updates itself** from new releases. |
+| `Orbit-x.y.z-portable.exe` | Single exe, no install, no auto-update. |
 
-## Konfiguration
+The builds are not code-signed, so Windows SmartScreen asks once on first start: **More info → Run anyway**.
 
-Alles steckt in einem Ordner, standardmässig `%APPDATA%\Orbit\config`. Änderungen werden sofort übernommen.
+## Using it
+
+| Action | Result |
+|---|---|
+| Hover the logo | The rail unfolds |
+| Click an icon in the rail | Launch it |
+| Click empty space, or hover 5 s | Open the panel |
+| `Ctrl+Alt+Space` | Toggle the panel with the search focused |
+| Type, then `Enter` | Launch the first match |
+| `Esc` or click elsewhere | Back to the logo |
+| Tray icon, right-click | Open, move, export or import the config, check for updates, quit |
+
+## Configuration
+
+All settings live in one folder, by default `%APPDATA%\orbit\config`. Orbit watches it and applies every change the moment you save.
 
 ```
 config/
-  orbit.json              globale Einstellungen
-  modules/
-    apps/module.json      ein Ordner pro Modul
-    apps/icons/chrome.svg eigene Icons liegen im Modulordner
-    claude/module.json
-    claude/sessions.js    Scripts liegen ebenfalls im Modulordner
-    system/module.json
+├─ orbit.json                 global settings and module order
+└─ modules/
+   ├─ apps/
+   │  ├─ module.json
+   │  └─ icons/chrome.svg     custom icons sit next to their module
+   ├─ claude/
+   │  ├─ module.json
+   │  └─ sessions.js          scripts sit next to their module too
+   └─ system/
+      └─ module.json
 ```
 
-**Auf einen anderen PC übertragen:** Tray → «Konfig exportieren» kopiert den Ordner, «Konfig importieren» übernimmt ihn (die alte Konfig wird als Backup daneben gelegt). Oder «Konfig-Ordner wechseln» auf einen OneDrive-Ordner zeigen lassen, dann teilen sich mehrere PCs dieselbe Konfig. Pfade dürfen Umgebungsvariablen enthalten (`%LOCALAPPDATA%`, `%USERPROFILE%`, `~`), damit sie auf jedem PC stimmen.
-
-### orbit.json
+### `orbit.json`
 
 ```jsonc
 {
-  "side": "right",              // "right" oder "left"
-  "display": "primary",         // oder Bildschirm-Index 0, 1, …
+  "side": "right",              // "right" or "left"
+  "display": "primary",         // or a monitor index: 0, 1, …
   "hotkey": "Control+Alt+Space",
-  "autostart": true,
+  "autostart": true,            // start with Windows
   "accent": "#ff9f0a",
-  "interval": 2000,             // Messintervall der Charts in ms
-  "hoverOpen": 5000,            // nach so vielen ms Hover öffnet das Panel, 0 = aus
-  "modules": ["apps", "claude", "system"]   // Reihenfolge; ohne Angabe alphabetisch
+  "interval": 2000,             // chart sampling in ms
+  "hoverOpen": 5000,            // open the panel after hovering this long, 0 = never
+  "modules": ["apps", "claude", "system"]   // order; omit to load every folder alphabetically
 }
 ```
 
-### Modultyp `shortcuts`
+Any module can be switched off with `"hidden": true` in its `module.json`.
 
-Apps, Ordner, Dateien, URLs oder Befehle.
+### Module type `shortcuts`
+
+Programs, folders, files, URLs or commands.
 
 ```json
 {
@@ -64,34 +113,59 @@ Apps, Ordner, Dateien, URLs oder Befehle.
   "title": "Apps",
   "color": "#ff9f0a",
   "items": [
-    { "name": "Chrome", "subtitle": "Browser", "target": "chrome.exe", "args": ["--profile-directory=Default"],
-      "icon": "icons/chrome.svg", "process": "chrome.exe" }
+    {
+      "name": "Chrome",
+      "subtitle": "Browser",
+      "target": "chrome.exe",
+      "args": ["--profile-directory=Default"],
+      "icon": "icons/chrome.svg",
+      "process": "chrome.exe"
+    }
   ]
 }
 ```
 
-- `target`: Programmname (`outlook.exe`), voller Pfad, Ordner, Datei oder URL (`https://…`, `ms-settings:`).
-- `icon`: eigene Datei im Modulordner (`.svg`, `.png`, `.ico`, `.jpg`, `.webp`), ein eingebautes Symbol (`mail`, `globe`, `spark`, `code`, `terminal`, `chat`, `folder`, `file`, `calendar`, `music`, `cpu`) oder weglassen: bei vollem Pfad wird das echte Programm-Icon verwendet, sonst der Anfangsbuchstabe.
-- `process`: zeigt einen Punkt, solange dieser Prozess läuft.
+| Field | Meaning |
+|---|---|
+| `target` | A program name (`outlook.exe`), a full path, a folder, a file or a URL (`https://…`, `ms-settings:`, `claude://…`). Environment variables such as `%LOCALAPPDATA%` and `~` are expanded. |
+| `args` | Optional arguments for programs. |
+| `icon` | A file in the module folder (`.svg`, `.png`, `.ico`, `.jpg`, `.webp`), a built-in glyph, or nothing: full paths then use the program's own icon, everything else its first letter. |
+| `process` | Shows a dot while this process is running. |
 
-### Modultyp `list`
+Built-in glyphs: `mail` `globe` `spark` `code` `terminal` `chat` `folder` `file` `calendar` `music` `cpu` `search` `gear` `pin`.
 
-Ein Script liefert die Einträge, z.B. die aktiven Claude-Sessions.
+### Module type `list`
+
+A script returns the rows, for example the active Claude sessions.
 
 ```json
-{ "type": "list", "title": "Claude · Sessions", "color": "#64d2ff", "icon": "spark", "script": "sessions.js", "interval": 5000, "max": 4 }
+{
+  "type": "list",
+  "title": "Claude · Sessions",
+  "color": "#64d2ff",
+  "icon": "spark",
+  "script": "sessions.js",
+  "interval": 5000,
+  "max": 4
+}
 ```
 
 ```js
-// sessions.js – läuft nur, solange die Leiste sichtbar ist
+// sessions.js: runs only while Orbit is visible
 module.exports = async ({ module, dir, os, fs, path, shell }) => [
-  { title: 'Titel', subtitle: 'Status', state: 'running', time: Date.now(), target: 'C:\\Projekt', icon: 'code' },
+  {
+    title: 'Release notes',
+    subtitle: 'Waiting for you',
+    state: 'waiting',          // running · waiting · done · error
+    time: Date.now(),          // shown as a relative time
+    target: 'claude://resume?session=<id>',
+  },
 ];
 ```
 
-`state`: `running` (blau, pulsiert), `waiting` (orange), `done` (grün), `error` (rot); erscheint als Punkt vor dem Titel. Die Einträge zeigen sich nur im offenen Panel. Mit `icon` steht in der schmalen Leiste ein Symbol für das ganze Modul: die orange Zahl zählt `waiting` und `error`, der blaue Punkt erscheint bei `running`. Ein `target` wie `claude://resume?session=<id>` öffnet die Session in der Claude-App. `time` als Zeitstempel wird zu «jetzt», «4 Min.», …
+Rows only appear in the open panel, each with a coloured state dot. With an `icon`, the rail shows one icon for the whole module: an orange badge counts `waiting` and `error` rows, and a blue dot pulses while one is `running`. A row's `target` opens like a shortcut target; `claude://resume?session=<id>` opens that session in the Claude desktop app.
 
-### Modultyp `charts`
+### Module type `charts`
 
 ```json
 {
@@ -100,37 +174,70 @@ module.exports = async ({ module, dir, os, fs, path, shell }) => [
   "color": "#30d158",
   "charts": [
     { "label": "CPU", "source": "cpu", "kind": "bars", "rail": "ring" },
-    { "label": "Arbeitsspeicher", "source": "ram", "kind": "meter", "rail": "ring", "color": "#bf5af2" },
-    { "label": "Laufwerk C:", "source": "disk:C:\\", "kind": "meter", "rail": "none" },
+    { "label": "Memory", "source": "ram", "kind": "meter", "rail": "ring", "color": "#bf5af2" },
+    { "label": "Drive C:", "source": "disk:C:\\", "kind": "meter", "rail": "none" },
     { "label": "GPU", "source": "script:gpu.js", "kind": "line" }
   ]
 }
 ```
 
-- `source`: `cpu`, `ram`, `disk:<Pfad>` oder `script:<Datei>`. Ein Script gibt eine Zahl 0–100 oder `{ value, text }` zurück.
-- `kind` (Panel): `bars` (Verlauf als Säulen), `line` (Verlauf als Fläche), `meter` (Balken), `ring`, `value` (nur Zahl).
-- `rail` (schmale Leiste): `ring`, `value` oder `none`.
+| Field | Values |
+|---|---|
+| `source` | `cpu`, `ram`, `disk:<path>` or `script:<file>`; a script returns a number from 0 to 100, or `{ value, text }` |
+| `kind` (panel) | `bars` history as columns · `line` history as an area · `meter` progress bar · `ring` · `value` number only |
+| `rail` (narrow rail) | `ring` · `value` · `none` |
 
-Beispiel für eine GPU-Auslastung mit NVIDIA:
+A GPU chart for NVIDIA cards, for example:
 
 ```js
 // gpu.js
 const { execFileSync } = require('child_process');
-module.exports = () => Number(execFileSync('nvidia-smi', ['--query-gpu=utilization.gpu', '--format=csv,noheader,nounits']).toString());
+module.exports = () => Number(execFileSync('nvidia-smi',
+  ['--query-gpu=utilization.gpu', '--format=csv,noheader,nounits']).toString());
 ```
 
-> Scripts laufen mit vollen Rechten auf deinem PC. Importiere nur Konfigurationen, denen du vertraust.
+> [!WARNING]
+> Module scripts run with full access to your PC. Only import configurations you trust.
 
-## Entwicklung
+### Moving to another PC
 
-```
+From the tray menu:
+
+- **Export config** copies the whole folder, icons and scripts included.
+- **Import config** takes such a folder over and keeps the old one next to it as a backup.
+- **Change config folder** points Orbit at any folder, for example one in OneDrive, so several PCs share one setup.
+
+Keep paths portable with variables like `%LOCALAPPDATA%` or `~` instead of `C:\Users\<name>`.
+
+## How it stays light
+
+- Scripts, list polling and the running-process check only run while the rail or panel is visible.
+- Built-in metrics are sampled every `interval` ms and drawn only when visible.
+- The logo's orbiting moon is a 20 fps animation that stops when Windows is set to reduce motion.
+
+## Development
+
+```powershell
 npm install
-npx install-electron --no   # lädt das Electron-Binary, falls es fehlt
-npm start
-npm run icons               # build/icon.png und build/tray.png neu rendern
-npm run dist                # lokaler Build nach dist/
+npx install-electron --no   # fetch the Electron binary if it is missing
+npm start                   # run from source
 ```
 
-Jeder Push auf `main` erzeugt automatisch den nächsten Tag (`v1.0.N`), baut Installer und portable EXE und veröffentlicht sie als Release. Installierte Versionen holen sich das Update selbst.
+| Script | Does |
+|---|---|
+| `npm run icons` | Renders `build/icon.png` and `build/tray.png` from the logo |
+| `npm run screens` | Renders the README images in `docs/` from the real UI with demo data |
+| `npm run dist` | Builds installer and portable exe into `dist/` |
 
-Das Design-Mockup liegt unter [`design/mockup.html`](design/mockup.html).
+Every push to `main` tags the next version (`v1.0.N`), builds both executables on GitHub Actions and publishes them as a release. Installed copies pick the update up on their own and ask before restarting.
+
+```
+main.js          window, config loading, scripts, metrics, tray, updates
+preload.js       the bridge between window and main process
+renderer/        the sidebar UI (HTML, CSS, JS)
+config/          default config shipped with the app
+scripts/         icon and screenshot renderers
+design/          the original design mockup
+```
+
+The app's own interface is in German for now.

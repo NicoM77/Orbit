@@ -9,6 +9,7 @@
   "scripts": {
     "start": "electron .",
     "icons": "electron scripts/icons.js && electron scripts/icons.js tray",
+    "screens": "electron scripts/screens.js",
     "dist": "electron-builder --win"
   },
   "build": {

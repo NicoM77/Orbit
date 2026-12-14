@@ -123,7 +123,8 @@ button.row:hover .glyph { background: var(--line2); }
 .run[hidden], .badge[hidden] { display: none; }
 .run--live { background: var(--running); animation: pulse 1.4s ease-in-out infinite; }
 .badge { position: absolute; top: -3px; right: -5px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; background: var(--waiting); color: #000; font: 700 10px/16px var(--display); font-style: normal; text-align: center; }
-.row--head-icon { min-height: 52px; }
+.row--head-icon { min-height: 44px; }
+.row--head-icon .row__panel { align-items: center; padding-bottom: 0; }
 .row--head-icon .row__rail::after { display: none; }
 .list { overflow: hidden; max-height: 0; transition: max-height .25s var(--shrink); }
 .orbit.is-open .list { max-height: 640px; transition: max-height .6s var(--grow); }

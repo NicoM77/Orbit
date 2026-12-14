@@ -1,75 +1,43 @@
 # Orbit – Plan
 
-Dezenter Helfer am Bildschirmrand (Windows). Modular: jede Sektion ist ein Modul, das aus einer Quelle gespeist wird.
+A discreet helper on the Windows screen edge. Modular: every section is a module fed by a source.
 
-## Verhalten (drei Zustände)
+## Behaviour (three states)
 
-Die Sidebar schwebt immer mit etwas Abstand zum Bildschirmrand und hat runde Ecken.
+The sidebar always floats a little away from the screen edge and has rounded corners.
 
-1. **Ruhe:** nur das Orbit-Logo in einem 64×64px-Quadrat, so breit wie die Leiste, mittig am Rand.
-2. **Hover auf das Logo:** das Quadrat wächst nur nach oben und unten auf die volle Höhe. Das Logo fährt mit der oberen Kante mit, die Icons erscheinen von der Mitte aus nach aussen.
-3. **Klick irgendwo auf die Leiste:** das Panel klappt auf 360px auf. Erst hier lösen Klicks Aktionen aus (App öffnen, Chat öffnen).
+1. **Idle:** only the Orbit logo in a 52×52 px tile, as wide as the rail, centred on the edge.
+2. **Hover:** the tile grows only up and down to full height; the icons fade in from the middle outwards. A click on an icon launches it.
+3. **Click on empty space, or 5 s of hovering:** the panel opens to 360 px.
 
-Schliessen: Maus verlässt die Sidebar (kurze Verzögerung), Klick daneben oder Esc → zurück zur Lasche. «Offen halten» pinnt das Panel.
+Closing: the mouse leaves the sidebar (short delay), a click elsewhere or `Esc` returns to the logo. The pin keeps the panel open.
 
-## Phase 1 – Design (jetzt)
+## Done
 
-- [x] `index.html` mit 4 Design-Varianten zum Vergleichen (Tasten 1–4, `P` = offen halten, Dock links/rechts)
-  1. **Telemetrie-Konsole**: Graustufen, Amber nur für «live / braucht dich», kreisende Orbits für Claude-Chats
-  2. **OLED-Complications**: echtes Schwarz, jedes Modul eine Smartwatch-Complication mit eigener Farbe
-  3. **Sternkarte**: Koordinatennetz, Wichtigkeit = Punktgrösse, Nachtsicht-Rot als Fokus
-  4. **Standard Dark-Glass**: bekannte Milchglas-Sidebar (Referenz)
-- [x] Variante gewählt: **OLED-Complications** (Leiste und Start-Quadrat 52px)
-- [x] Logo gewählt: **Halbschatten**, Ringplanet mit heller und dunkler Seite, oranger Mond kreist auf dem Ring (9 s pro Umlauf, steht still bei «Bewegung reduzieren»)
-- [x] Electron-App mit ordnerbasierter Konfig (shortcuts, list, charts), Export/Import, Tray, Hotkey, Auto-Update
-- [x] Release-Pipeline: Push auf main → Tag v1.0.N → Installer + portable EXE als GitHub-Release
-- [ ] Feinschliff (Abstände, Icons, Zustände)
-- [ ] Zustände entwerfen: leeres Modul, Ladezustand, Fehler/Quelle offline, sehr viele Einträge, Einstellungen-Panel
+- [x] Design mockup with four variants (`design/mockup.html`); chosen: **OLED complications** (true black, a tinted card per module, rail and tile 52 px)
+- [x] Logo chosen: **Halbschatten**, a ringed planet with a lit and a dark side; the orange moon orbits on the ring (9 s per orbit, still under reduce motion)
+- [x] Electron app with a folder-based config (`shortcuts`, `list`, `charts`), export/import, tray, hotkey, autostart, auto-update
+- [x] Release pipeline: push to `main` → tag `v1.0.N` → installer and portable exe as a GitHub release
+- [x] Claude sessions only in the panel, one summary icon with a badge in the rail; a click opens the session in the Claude app
+- [x] README with rendered screenshots (`npm run screens`)
 
-## Kernidee: Modul-Vertrag
+## Next
 
-Jede Zeile besteht aus **Rail-Teil** (immer sichtbar, 64px am Bildschirmrand) und **Panel-Teil** (erscheint beim Aufklappen). Weil die Rail am Rand bleibt, bewegt sich beim Aufklappen kein Icon; nur das Panel wächst.
+- [ ] States: empty module, loading, error or source offline, very many rows, a settings panel
+- [ ] Outlook badges (unread count, next meeting) via Microsoft Graph
+- [ ] Optional AppBar mode that reserves the rail's width, so maximised windows do not sit underneath
+- [ ] Code signing, so SmartScreen does not warn on first start
 
-```ts
-interface OrbitModule {
-  id: string;                 // "apps", "claude-chats", "cpu"
-  title: string;
-  source: DataSource;         // woher die Daten kommen
-  refreshMs?: number;         // Polling-Intervall, oder Push über Events
-  renderRail(data): Node;     // kompakte Form (Icon, Zahl, Mini-Meter)
-  renderPanel(data): Node;    // volle Form (Liste, Chart, Details)
-  onActivate?(item): void;    // Klick: App starten, Chat öffnen …
-  settings?: SettingsSchema;  // pro Modul konfigurierbar
-}
-```
+## Module contract
 
-Geplante Module und Quellen:
+Every row has a **rail part** (stays on the screen edge) and a **panel part** (appears when the panel opens). Because the rail never moves, no icon jumps when the panel opens; only the panel grows.
 
-| Modul | Quelle (Windows-App) | Phase |
-|---|---|---|
-| Apps / Launcher | Startmenü-Verknüpfungen, laufende Prozesse, Fenster-Liste | 2 |
-| Outlook-Badges | Microsoft Graph (ungelesen, nächster Termin) | 3 |
-| CPU / RAM | Systemmetriken (z.B. `sysinfo`-Crate oder Windows Performance Counter) | 2 |
-| Claude-Chats aktiv | Claude-Code-Sessions lokal (Prozesse, Session-Dateien) bzw. API, sobald verfügbar | 3 |
-| Weitere (Kalender, GitHub PRs, Netzwerk, GPU, Notizen) | je eigene Quelle | später |
+A module is a folder with a `module.json`:
 
-## Phase 2 – App-Grundgerüst
+| Type | Rail | Panel | Source |
+|---|---|---|---|
+| `shortcuts` | one icon per item, dot while running | name and subtitle | the item list, `tasklist` for running processes |
+| `list` | one module icon, badge for waiting rows, dot while running | rows with state, time and target | a script in the module folder |
+| `charts` | ring, value or nothing per chart | bars, line, meter, ring or value | `cpu`, `ram`, `disk:<path>` or a script |
 
-- Shell entscheiden: **Tauri (Empfehlung)**: kleine Binary, wenig RAM (wichtig für ein Tool, das immer läuft), Rust-Backend für Systemmetriken. Alternative Electron: grösser, aber reines JS/Node.
-- Randfenster: rahmenlos, transparent, immer im Vordergrund, auf rechtem/linkem Rand; als AppBar (Windows `SHAppBarMessage`) reserviert es optional die 64px, damit maximierte Fenster nicht darunter liegen.
-- Fenster-Zustände: im Ruhezustand nur ein winziges Fenster für die Lasche; bei Hover auf volle Höhe × 64px, bei Klick auf 360px (über anderen Fenstern, ohne sie zu verschieben). Kurze Verzögerung beim Schliessen.
-- Modul-Registry + Einstellungen (Reihenfolge, an/aus, Dockseite) in einer JSON-Konfiguration.
-- Erste Module: Apps, CPU/RAM.
-
-## Phase 3 – Quellen anbinden
-
-- Outlook über Microsoft Graph (OAuth-Login nötig)
-- Claude-Chats: Klären, welche Daten lokal verfügbar sind (laufende Claude-Code-Sessions, Status «wartet auf dich»)
-- Hotkey (z.B. Ctrl+Space) für Suche/Launcher
-
-## Offene Entscheide
-
-- Welche Design-Variante
-- Tauri vs. Electron
-- Woher die Daten für «aktive Claude-Chats» genau kommen
-- Soll die Sidebar Platz reservieren (AppBar) oder nur überlagern
+The full schema is in the [README](README.md#configuration).
