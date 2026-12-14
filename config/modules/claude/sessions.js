@@ -52,7 +52,7 @@ module.exports = async ({ module }) => {
       subtitle: { running: 'Arbeitet …', waiting: 'Wartet auf dich', done: 'Ruht' }[state],
       state,
       time: s.mtimeMs,
-      target: cwd,
+      target: `claude://resume?session=${path.basename(p, '.jsonl')}`, // opens the chat in the Claude app
     };
   }));
 };

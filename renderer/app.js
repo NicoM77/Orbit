@@ -41,9 +41,9 @@ function row(panel, rail, { cls = '', attrs = '', tag = 'div' } = {}) {
 }
 const head = (title, count) => row(`<span class="head">${esc(title)}${count != null ? `<span class="num">${count}</span>` : ''}</span>`, '', { cls: 'row--head' });
 
-function ring(value, color, { text = true, spin = false } = {}) {
+function ring(value, color, { text = true } = {}) {
   const len = Math.max(0, Math.min(100, value)) * 1.005;
-  return `<svg class="ring${spin ? ' ring--spin' : ''}" viewBox="0 0 42 42"><circle class="trk" cx="21" cy="21" r="16"/>`
+  return `<svg class="ring" viewBox="0 0 42 42"><circle class="trk" cx="21" cy="21" r="16"/>`
     + `<circle class="arc" cx="21" cy="21" r="16" stroke="${color}" stroke-dasharray="${len.toFixed(1)} 101" transform="rotate(-90 21 21)"/>`
     + (text ? `<text x="21" y="25" text-anchor="middle">${Math.round(value)}</text>` : '') + '</svg>';
 }
@@ -79,16 +79,11 @@ function renderList(id, items) {
   if (!box) return;
   const m = cfg.modules.find((x) => x.id === id);
   rowIndex = 12;
-  box.innerHTML = items.length ? items.map((it, i) => {
-    const color = `var(--${it.state || 'done'}, var(--fg3))`;
-    const glyph = it.icon ? `<span class="glyph">${iconHTML(it.icon, it.title)}</span>`
-      : ring(it.state === 'running' ? 28 : 100, color, { text: false, spin: it.state === 'running' });
-    return row(
-      `<span class="stack"><span class="title">${esc(it.title)}</span><span class="meta state--${esc(it.state)}">${esc(it.subtitle)}</span></span><span class="right num">${ago(it.time)}</span>`,
-      glyph,
-      { tag: 'button', cls: 'row--chart', attrs: `data-m="${esc(id)}" data-i="${i}" data-list-item data-name="${esc(String(it.title).toLowerCase())}"` },
-    );
-  }).join('') : row(`<span class="meta">${esc(m?.empty || 'Nichts aktiv')}</span>`, '');
+  box.innerHTML = items.length ? items.map((it, i) => row(
+    `<span class="stack"><span class="title"><i class="sdot state--${esc(it.state || 'done')}"></i>${esc(it.title)}</span><span class="meta state--${esc(it.state)}">${esc(it.subtitle)}</span></span><span class="right num">${ago(it.time)}</span>`,
+    '',
+    { tag: 'button', cls: 'row--chart', attrs: `data-m="${esc(id)}" data-i="${i}" data-list-item data-name="${esc(String(it.title).toLowerCase())}"` },
+  )).join('') : row(`<span class="meta">${esc(m?.empty || 'Nichts aktiv')}</span>`, '');
   spread();
 }
 

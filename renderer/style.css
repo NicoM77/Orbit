@@ -128,7 +128,8 @@ button.row:hover .glyph { background: var(--line2); }
 .ring .trk { stroke: var(--line2); }
 .ring .arc { stroke-linecap: round; transition: stroke-dasharray .8s var(--ease); }
 .ring text { font: 600 11px var(--display); fill: var(--fg); }
-.ring--spin .arc { transform-origin: 21px 21px; animation: spin 1.6s linear infinite; }
+.sdot { display: inline-block; width: 6px; height: 6px; margin: 0 7px 1px 0; border-radius: 50%; background: currentColor; vertical-align: middle; }
+.sdot.state--running { animation: pulse 1.4s ease-in-out infinite; }
 .state--running { color: var(--running); }
 .state--waiting { color: var(--waiting); }
 .state--done { color: var(--done); }
@@ -149,7 +150,7 @@ button.row:hover .glyph { background: var(--line2); }
 .iconbtn[aria-pressed="true"] { color: var(--accent); }
 .foot-note { color: var(--fg3); font-size: 11.5px; }
 
-@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 50% { opacity: .3; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
 }

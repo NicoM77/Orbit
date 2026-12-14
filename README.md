@@ -89,7 +89,7 @@ module.exports = async ({ module, dir, os, fs, path, shell }) => [
 ];
 ```
 
-`state`: `running` (dreht sich), `waiting` (orange), `done` (grün), `error` (rot). `time` als Zeitstempel wird zu «jetzt», «4 Min.», …
+`state`: `running` (blau, pulsiert), `waiting` (orange), `done` (grün), `error` (rot); erscheint als Punkt vor dem Titel. Listen zeigen sich nur im offenen Panel, nicht in der schmalen Leiste. Ein `target` wie `claude://resume?session=<id>` öffnet die Session in der Claude-App. `time` als Zeitstempel wird zu «jetzt», «4 Min.», …
 
 ### Modultyp `charts`
 
