@@ -1,0 +1,8 @@
+{
+  "type": "list",
+  "title": "Claude · Sessions",
+  "color": "#64d2ff",
+  "script": "sessions.js",
+  "interval": 5000,
+  "max": 4
+}

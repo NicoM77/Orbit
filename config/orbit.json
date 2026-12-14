@@ -1,0 +1,10 @@
+{
+  "side": "right",
+  "display": "primary",
+  "hotkey": "Control+Alt+Space",
+  "autostart": true,
+  "accent": "#ff9f0a",
+  "interval": 2000,
+  "hoverOpen": 5000,
+  "modules": ["apps", "claude", "system"]
+}

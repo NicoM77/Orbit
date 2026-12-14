@@ -1,0 +1,60 @@
+{
+  "name": "orbit",
+  "productName": "Orbit",
+  "version": "1.0.0",
+  "description": "Dezente, modulare Sidebar für Windows",
+  "author": "NicoM77",
+  "repository": "github:NicoM77/Orbit",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "icons": "electron scripts/icons.js && electron scripts/icons.js tray",
+    "dist": "electron-builder --win"
+  },
+  "build": {
+    "appId": "io.github.nicom77.orbit",
+    "productName": "Orbit",
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**",
+      "build/tray.png"
+    ],
+    "extraResources": [
+      {
+        "from": "config",
+        "to": "config"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "Orbit-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Orbit-${version}-portable.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "NicoM77",
+        "repo": "Orbit",
+        "releaseType": "release"
+      }
+    ]
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}

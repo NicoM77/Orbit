@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbit · Sidebar-Mockup</title>
+<style>
+/* ===================================================================
+   Orbit sidebar mockup
+   One shell, one module contract, four visual variants.
+   =================================================================== */
+:root {
+  --w-rail: 52px;
+  --w-open: 360px;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --ui-display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --num: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+  --serif: Cambria, Georgia, "Times New Roman", serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font: 13px/1.35 var(--ui);
+  color: #e9eaee;
+  background: #15161b;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: inherit; }
+svg { display: block; }
+.num { font-family: var(--num); font-variant-numeric: tabular-nums; }
+
+/* ---------- Fake Windows desktop behind the sidebar ---------- */
+.desktop {
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(60% 70% at 18% 20%, #2b3346 0%, transparent 60%),
+    radial-gradient(50% 60% at 75% 85%, #3a2c3f 0%, transparent 60%),
+    radial-gradient(40% 50% at 60% 30%, #1f3a3a 0%, transparent 65%),
+    #14151a;
+}
+.window {
+  position: absolute; top: 9vh; left: 6vw; width: min(760px, 58vw); height: 66vh;
+  background: #1c1d23; border: 1px solid #2a2b33; border-radius: 10px;
+  box-shadow: 0 24px 60px -20px rgba(0,0,0,.7);
+  overflow: hidden;
+}
+[data-side="left"] .window { left: auto; right: 6vw; }
+.window__bar { height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: #202128; border-bottom: 1px solid #2a2b33; color: #8b8d98; font-size: 12px; }
+.window__bar span:last-child { margin-left: auto; letter-spacing: .4em; }
+.window__body { padding: 18px 22px; display: grid; gap: 9px; }
+.window__body i { display: block; height: 8px; border-radius: 4px; background: #2b2d36; }
+.window__body i:nth-child(3n) { background: #313a4d; }
+.window__body i:nth-child(5n) { background: #3b3142; }
+
+.taskbar {
+  position: fixed; left: 0; right: 0; bottom: 0; height: 44px;
+  background: rgba(22,23,28,.85); border-top: 1px solid #2a2b33;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.taskbar i { width: 28px; height: 28px; border-radius: 6px; background: #2b2d36; }
+.taskbar i:first-child { background: #3d4a66; }
+
+/* ---------- Mockup controls (not part of the product) ---------- */
+.mock {
+  position: fixed; left: 6vw; bottom: 68px; z-index: 5;
+  width: min(560px, 58vw);
+  background: rgba(12,12,15,.86); border: 1px solid #2c2d35; border-radius: 12px;
+  padding: 16px 18px 18px; color: #d9dae0;
+  box-shadow: 0 18px 40px -18px rgba(0,0,0,.8);
+}
+[data-side="left"] .mock { left: auto; right: 6vw; }
+.mock h1 { font: 600 20px/1.2 var(--ui-display); color: #fff; letter-spacing: -.01em; }
+.mock p { color: #a6a8b2; margin-top: 6px; max-width: 62ch; }
+.mock__hint { margin-top: 10px !important; color: #c8c9d1 !important; }
+.mock__row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.mock__btn {
+  height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid #33343d;
+  background: #1b1c22; color: #c9cad2; font-size: 12.5px;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.mock__btn:hover { background: #24252d; color: #fff; }
+.mock__btn[aria-pressed="true"] { background: #f2f3f6; color: #0b0b0d; border-color: #f2f3f6; }
+.mock__btn kbd { font: 11px var(--num); opacity: .55; margin-left: 6px; }
+.mock__sep { width: 1px; background: #33343d; margin: 0 4px; }
+
+/* logo comparison tiles */
+.logos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
+.logo-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 14px 8px 10px; border-radius: 14px; background: #000; border: 1px solid #26262a;
+  color: #fff; transition: border-color .2s, background .2s;
+}
+.logo-tile:hover { border-color: #48484e; }
+.logo-tile[aria-pressed="true"] { border-color: var(--accent); }
+.logo-tile .logo { width: 44px; height: 44px; }
+.logo-tile__sizes { display: flex; align-items: center; gap: 10px; color: #aeaeb2; }
+.logo-tile__sq { width: 30px; height: 30px; border-radius: 10px; border: 1px solid #2c2c2e; display: grid; place-items: center; color: #fff; }
+.logo-tile__sq .logo { width: 16px; height: 16px; }
+.logo-tile__xs .logo { width: 14px; height: 14px; }
+.logo-tile__name { font-size: 12px; color: #d9dae0; }
+.logos__desc { min-height: 1.35em; }
+
+/* ===================================================================
+   Sidebar shell (shared by all variants)
+   =================================================================== */
+/* Three states:
+   idle  = a floating 64px square with the Orbit logo, centred on the edge
+   rail  = hover: the same square grows only upwards and downwards to full height
+   open  = click: the panel slides out to 360px
+   The shell floats: a gap to the screen edge and rounded corners in every state. */
+:root {
+  --gap: 10px;                                  /* distance to the screen edges */
+  --taskbar: 44px;                              /* Windows work area ends above the taskbar */
+  --work-h: calc(100vh - var(--taskbar));
+  --full-h: calc(var(--work-h) - 2 * var(--gap));
+  --tab-h: 52px;
+  --shell-r: 20px;
+  --grow: cubic-bezier(.2, .9, .1, 1);          /* fast start, long soft landing */
+  --shrink: cubic-bezier(.5, 0, .3, 1);
+}
+.orbit {
+  position: fixed; z-index: 10;
+  top: calc(var(--work-h) / 2); right: var(--gap);
+  transform: translateY(-50%);
+  width: calc(var(--w-rail) + 2px);
+  height: var(--tab-h);
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--line2);
+  border-radius: var(--shell-r);
+  box-shadow: 0 10px 30px -12px rgba(0,0,0,.6);
+  /* closing: panel folds in first, then the bar shrinks back into the square */
+  transition:
+    width .38s var(--shrink),
+    height .5s var(--shrink) .16s,
+    box-shadow .4s ease .1s,
+    border-color .3s ease;
+}
+[data-side="left"] .orbit { right: auto; left: var(--gap); }
+.orbit.is-rail, .orbit.is-open {
+  height: var(--full-h);
+  transition: width .55s var(--grow), height .7s var(--grow), box-shadow .5s ease, border-color .3s ease;
+}
+.orbit.is-rail { cursor: pointer; box-shadow: 0 16px 40px -16px rgba(0,0,0,.7); }
+.orbit.is-open {
+  width: calc(var(--w-open) + 2px);
+  box-shadow: var(--open-shadow, 0 30px 70px -24px rgba(0,0,0,.85));
+}
+.orbit:not(.is-rail):not(.is-open):hover { border-color: var(--fg3); }
+
+/* The logo is one element in every state: centred in the square at rest,
+   it rides up with the top edge to its place in the brand row. */
+.orbit__tab {
+  position: absolute; z-index: 3; right: 0;
+  top: calc(var(--tab-h) / 2 - 1px);
+  width: var(--w-rail); height: 44px; margin-top: -22px;
+  display: grid; place-items: center;
+  color: var(--fg2);
+  transition: color .2s, transform .5s var(--grow);
+}
+[data-side="left"] .orbit__tab { right: auto; left: 0; }
+.orbit__tab .logo { width: 22px; height: 22px; }
+.orbit:hover .orbit__tab, .orbit.is-open .orbit__tab { color: var(--fg); }
+.orbit__tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -6px; border-radius: 12px; }
+.orbit:not(.is-rail):not(.is-open):hover .orbit__tab { transform: rotate(-18deg); }
+.row--brand .row__rail .logo { visibility: hidden; }
+
+/* The inner column is always full height and centred, so the growing
+   shell reveals it from the middle outwards. */
+.orbit__inner {
+  position: absolute; right: 0; top: 50%;
+  height: calc(var(--full-h) - 2px); transform: translateY(-50%);
+  width: var(--w-open);
+  display: flex; flex-direction: column;
+}
+[data-side="left"] .orbit__inner { right: auto; left: 0; }
+
+/* rail content fades in from the middle outwards as the bar grows */
+.row__rail > * { opacity: 0; transform: scale(.7); transition: opacity .12s linear, transform .2s var(--shrink); }
+.orbit.is-rail .row__rail > *, .orbit.is-open .row__rail > * {
+  opacity: 1; transform: none;
+  transition: opacity .3s linear calc(60ms + var(--d, 0) * 320ms), transform .55s var(--grow) calc(60ms + var(--d, 0) * 320ms);
+}
+.row--head .row__rail::after { opacity: 0; transition: opacity .15s; }
+.orbit.is-rail .row--head .row__rail::after, .orbit.is-open .row--head .row__rail::after { opacity: 1; transition: opacity .3s calc(100ms + var(--d, 0) * 320ms); }
+.orbit__scroll { flex: 1; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+.orbit.is-open .orbit__scroll { scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
+.orbit__scroll::-webkit-scrollbar { width: 6px; }
+.orbit__scroll::-webkit-scrollbar-thumb { background: var(--line2); border-radius: 3px; }
+
+/* A row = panel part (revealed on expand) + rail part (always visible).
+   The rail sits on the screen edge, so nothing in it moves when the panel opens. */
+.row {
+  position: relative;
+  display: flex; width: var(--w-open); min-height: 44px;
+  align-items: stretch;
+}
+[data-side="left"] .row { flex-direction: row-reverse; }
+.row__panel {
+  flex: 1; min-width: 0;
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 4px 0 16px;
+  opacity: 0; transform: translateX(14px);
+  transition: opacity .16s linear, transform .3s var(--ease-out);
+}
+[data-side="left"] .row__panel { transform: translateX(-14px); padding: 0 16px 0 4px; }
+.orbit.is-open .row__panel {
+  opacity: 1; transform: none;
+  transition: opacity .32s linear calc(.08s + var(--i) * 16ms), transform .5s var(--ease-out) calc(.06s + var(--i) * 16ms);
+}
+.row__rail {
+  flex: none; width: var(--w-rail);
+  display: grid; place-items: center; position: relative;
+}
+button.row { width: var(--w-open); }
+button.row:focus-visible { outline: none; }
+button.row:focus-visible .row__rail::before,
+button.row:focus-visible .row__panel { outline: 2px solid var(--accent); outline-offset: -3px; border-radius: 6px; }
+
+.title { font-weight: 600; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meta { color: var(--fg3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stack { display: flex; flex-direction: column; min-width: 0; gap: 1px; flex: 1; }
+.right { margin-left: auto; color: var(--fg3); font-size: 11.5px; white-space: nowrap; padding-right: 10px; }
+
+.ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* brand + search */
+.row--brand { height: var(--tab-h); }
+.brand { display: flex; align-items: baseline; gap: 10px; flex: 1; }
+.brand__name { font: 600 17px var(--ui-display); letter-spacing: -.01em; }
+.brand__clock { margin-left: auto; padding-right: 10px; color: var(--fg3); font-size: 11.5px; }
+.logo { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.logo.logo--v { stroke: none; }
+.logo--v .acc { fill: var(--accent); }
+.search {
+  flex: 1; height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 10px; margin-right: 8px;
+  color: var(--fg3); border: 1px solid var(--line2); border-radius: var(--r-input, 8px);
+  white-space: nowrap;
+}
+.search .ico { width: 16px; height: 16px; }
+.search kbd { margin-left: auto; font: 10.5px var(--num); color: var(--fg3); border: 1px solid var(--line2); border-radius: 4px; padding: 1px 5px; }
+
+/* module header */
+.row--head { min-height: 34px; }
+.row--head .row__panel { align-items: flex-end; padding-bottom: 6px; }
+.head { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--fg2); }
+.head__count { margin-left: 6px; color: var(--fg3); }
+.row--head .row__rail::after { content: ""; width: 18px; height: 1px; background: var(--line2); align-self: end; margin-bottom: 10px; }
+
+/* app glyph */
+.glyph { position: relative; width: 40px; height: 40px; display: grid; place-items: center; color: var(--fg2); transition: color .2s, background .2s; border-radius: var(--r-glyph, 10px); }
+button.row:hover .glyph { color: var(--fg); }
+.badge {
+  position: absolute; top: 3px; right: 1px; min-width: 16px; height: 16px; padding: 0 4px;
+  border-radius: 8px; font: 600 10px/16px var(--ui); text-align: center;
+  background: var(--accent); color: var(--on-accent, #000);
+}
+.run { position: absolute; }
+
+/* bars */
+.bar { display: block; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.bar > span { display: block; height: 100%; width: calc(var(--v) * 100%); background: var(--fg2); border-radius: inherit; transition: width .8s var(--ease-out); }
+
+.chart { width: 100%; height: 56px; }
+.metric { flex: 1; display: flex; flex-direction: column; gap: 6px; padding-right: 12px; min-width: 0; }
+.metric__top { display: flex; align-items: baseline; gap: 8px; }
+.metric__val { font-size: 12px; color: var(--fg); margin-left: auto; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.chip { font-size: 11.5px; padding: 3px 9px; border: 1px dashed var(--line2); border-radius: 999px; color: var(--fg2); }
+.row--add { min-height: 84px; }
+.row--chat, .row--ram { min-height: 52px; }
+.row--cpu { min-height: 96px; }
+.row--add .row__rail { color: var(--fg3); }
+
+.row--foot { height: 56px; border-top: 1px solid var(--line); }
+.iconbtn { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px; color: var(--fg3); }
+.iconbtn:hover { color: var(--fg); background: var(--hover); }
+.iconbtn[aria-pressed="true"] { color: var(--accent); }
+.iconbtn .ico { width: 17px; height: 17px; }
+.foot-note { color: var(--fg3); font-size: 11.5px; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+
+/* ===================================================================
+   Variant 1 · Telemetrie-Konsole
+   Zone ramp neutrals only; amber means "live / needs you", nothing else.
+   =================================================================== */
+[data-variant="telemetry"] {
+  --bg: #050505; --hover: #111113; --line: #1a1b1e; --line2: #2a2b2f;
+  --fg: #f2f3f5; --fg2: #a3a6ad; --fg3: #7d8088; --accent: #ffb224;
+  --r-input: 2px; --r-glyph: 2px;
+}
+[data-variant="telemetry"] .orbit { --shell-r: 14px; }
+/* coordinate ruler on the inner edge, only once the bar is out */
+[data-variant="telemetry"] .orbit::before {
+  content: ""; position: absolute; top: 14px; bottom: 14px; left: 0; width: 6px; z-index: 2; pointer-events: none;
+  background: repeating-linear-gradient(to bottom, var(--line2) 0 1px, transparent 1px 8px),
+              repeating-linear-gradient(to bottom, var(--fg3) 0 1px, transparent 1px 64px);
+  background-size: 4px 100%, 6px 100%; background-repeat: repeat-y; background-position: left top;
+  opacity: 0; transition: opacity .2s;
+}
+[data-variant="telemetry"] .orbit.is-rail::before, [data-variant="telemetry"] .orbit.is-open::before { opacity: .9; transition: opacity .6s .25s; }
+[data-variant="telemetry"][data-side="left"] .orbit::before { left: auto; right: 0; background-position: right top; }
+[data-variant="telemetry"] .brand__name { font-weight: 600; letter-spacing: .24em; text-transform: uppercase; font-size: 13px; }
+[data-variant="telemetry"] .brand__clock { color: var(--accent); }
+[data-variant="telemetry"] .head { letter-spacing: .18em; font-size: 10.5px; }
+[data-variant="telemetry"] button.row:hover { background: var(--hover); }
+[data-variant="telemetry"] button.row:hover .row__panel::before {
+  content: ""; position: absolute; left: 8px; top: 8px; bottom: 8px; width: 6px;
+  border: 1px solid var(--fg3); border-right: 0;
+}
+[data-variant="telemetry"][data-side="left"] button.row:hover .row__panel::before { left: auto; right: 8px; border-right: 1px solid var(--fg3); border-left: 0; }
+[data-variant="telemetry"] .row__panel { position: static; }
+[data-variant="telemetry"] .run { right: 0; top: 50%; width: 3px; height: 14px; margin-top: -7px; background: var(--fg3); }
+[data-variant="telemetry"][data-side="left"] .run { right: auto; left: 0; }
+[data-variant="telemetry"] .badge { border-radius: 2px; }
+[data-variant="telemetry"] .glyph[data-attn] { color: var(--accent); }
+[data-variant="telemetry"] .meter { width: 4px; height: 44px; background: var(--line2); position: relative; }
+[data-variant="telemetry"] .meter > span { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--v) * 100%); background: var(--fg); transition: height .8s var(--ease-out); }
+[data-variant="telemetry"] .railnum { font: 10.5px var(--num); color: var(--fg2); margin-top: 5px; }
+[data-variant="telemetry"] .railstack { display: flex; flex-direction: column; align-items: center; }
+[data-variant="telemetry"] .orb svg { width: 30px; height: 30px; }
+[data-variant="telemetry"] .orb__ring { fill: none; stroke: var(--line2); stroke-width: 1; }
+[data-variant="telemetry"] .orb__core { fill: var(--fg2); }
+[data-variant="telemetry"] .orb__sat { transform-origin: 15px 15px; animation: spin 2.4s linear infinite; fill: var(--fg); }
+[data-variant="telemetry"] .orb--waiting .orb__sat { fill: var(--accent); animation: spin 7s linear infinite; }
+[data-variant="telemetry"] .orb--waiting .orb__ring { stroke: var(--accent); stroke-dasharray: 2 3; }
+[data-variant="telemetry"] .orb--waiting .orb__core { fill: var(--accent); animation: pulse 1.4s ease-in-out infinite; }
+[data-variant="telemetry"] .orb--done .orb__sat { animation: none; fill: var(--fg3); }
+[data-variant="telemetry"] .orb--done .orb__ring { stroke-dasharray: 1 3; }
+[data-variant="telemetry"] .state--waiting { color: var(--accent); }
+[data-variant="telemetry"] .search { background: #0a0a0b; }
+[data-variant="telemetry"] .chip { border-radius: 2px; }
+
+/* ===================================================================
+   Variant 2 · OLED-Complications
+   True black, each module a complication: compact in the rail, large in the panel.
+   =================================================================== */
+[data-variant="oled"] {
+  --bg: #000; --hover: #1a1a1c; --card: #111113; --line: #1c1c1e; --line2: #2c2c2e;
+  --fg: #fff; --fg2: #aeaeb2; --fg3: #8e8e93; --accent: #ff9f0a;
+  --t-apps: #ff9f0a; --t-chats: #64d2ff; --t-system: #30d158;
+  --r-input: 12px; --r-glyph: 50%;
+  --open-shadow: none; --open-shadow-l: none;
+}
+[data-variant="oled"] .mod { position: relative; margin: 4px 0 10px; }
+[data-variant="oled"] .mod::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 8px; right: calc(var(--w-rail) - 2px);
+  background: var(--card); border-radius: 22px; opacity: 0; transform: scale(.97); transform-origin: right center;
+  transition: opacity .2s, transform .4s var(--ease-out);
+}
+[data-side="left"][data-variant="oled"] .mod::before { left: calc(var(--w-rail) - 2px); right: 8px; transform-origin: left center; }
+[data-variant="oled"] .orbit.is-open .mod::before { opacity: 1; transform: none; transition-delay: .05s; }
+[data-variant="oled"] .head { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; color: var(--tint); }
+[data-variant="oled"] .mod--apps { --tint: var(--t-apps); }
+[data-variant="oled"] .mod--chats { --tint: var(--t-chats); }
+[data-variant="oled"] .mod--metrics { --tint: var(--t-system); }
+[data-variant="oled"] .row--head .row__rail::after { background: var(--tint); width: 6px; height: 6px; border-radius: 50%; }
+[data-variant="oled"] .glyph { width: 36px; height: 36px; background: #1c1c1e; color: var(--fg); }
+[data-variant="oled"] .glyph .ico { width: 18px; height: 18px; }
+[data-variant="oled"] button.row:hover .glyph { background: #2c2c2e; }
+[data-variant="oled"] .run { bottom: 1px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--fg2); }
+[data-variant="oled"] .title { font-family: var(--ui-display); font-size: 14px; }
+[data-variant="oled"] .brand__name { font-size: 22px; font-weight: 700; }
+[data-variant="oled"] .brand__clock { font: 600 22px var(--ui-display); color: var(--fg); font-variant-numeric: tabular-nums; }
+[data-variant="oled"] .search { background: #1c1c1e; border-color: transparent; }
+[data-variant="oled"] .ring svg { width: 36px; height: 36px; }
+[data-variant="oled"] .ring__track { fill: none; stroke: #2c2c2e; stroke-width: 4; }
+[data-variant="oled"] .ring__arc { fill: none; stroke: var(--rc, var(--t-system)); stroke-width: 4; stroke-linecap: round; transition: stroke-dasharray .8s var(--ease-out); }
+[data-variant="oled"] .ring__txt { font: 600 11px var(--ui-display); fill: var(--fg); }
+[data-variant="oled"] .ring--spin svg .ring__arc { transform-origin: 21px 21px; animation: spin 1.6s linear infinite; }
+[data-variant="oled"] .bar { height: 6px; border-radius: 3px; background: #2c2c2e; }
+[data-variant="oled"] .bar > span { background: var(--t-system); }
+[data-variant="oled"] .state--waiting { color: var(--t-apps); }
+[data-variant="oled"] .state--running { color: var(--t-chats); }
+[data-variant="oled"] .state--done { color: var(--t-system); }
+[data-variant="oled"] .row--foot { border-top: 0; }
+
+/* ===================================================================
+   Variant 3 · Sternkarte
+   Black chart ground, faint coordinates, importance as dot size, night-red for focus.
+   =================================================================== */
+[data-variant="atlas"] {
+  --bg: #000; --hover: rgba(255, 255, 255, .035); --line: #17171a; --line2: #2a2a2e;
+  --fg: #ecebe6; --fg2: #b3b1aa; --fg3: #8a8880; --accent: #ff5f4f;
+  --r-input: 0; --r-glyph: 50%;
+}
+[data-variant="atlas"] .orbit {
+  background:
+    linear-gradient(to right, rgba(255,255,255,.045) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(to bottom, rgba(255,255,255,.045) 1px, transparent 1px) 0 0 / 48px 48px,
+    #000;
+}
+[data-variant="atlas"] .head, [data-variant="atlas"] .brand__name {
+  font-family: var(--serif); font-style: italic; text-transform: none; letter-spacing: .01em; font-weight: 400;
+}
+[data-variant="atlas"] .head { font-size: 15px; color: var(--fg); }
+[data-variant="atlas"] .head__count { font-family: var(--num); font-style: normal; font-size: 10.5px; }
+[data-variant="atlas"] .brand__name { font-size: 21px; }
+[data-variant="atlas"] .row--head .row__rail::after { width: 1px; height: 12px; background: var(--fg3); }
+[data-variant="atlas"] .glyph { width: 36px; height: 36px; }
+[data-variant="atlas"] .glyph .ico { width: 18px; height: 18px; stroke-width: 1.3; }
+[data-variant="atlas"] button.row:hover .glyph { box-shadow: 0 0 0 1px var(--accent); color: var(--fg); }
+[data-variant="atlas"] button.row:hover .title { color: var(--accent); }
+[data-variant="atlas"] .run { top: 2px; left: 2px; width: 5px; height: 5px; border-radius: 50%; background: var(--fg); }
+[data-variant="atlas"] .badge { background: transparent; color: var(--accent); border: 1px solid var(--accent); font-family: var(--num); }
+[data-variant="atlas"] .title { font-weight: 500; }
+[data-variant="atlas"] .search { border: 0; border-bottom: 1px solid var(--line2); border-radius: 0; background: transparent; }
+[data-variant="atlas"] .star svg { width: 30px; height: 30px; }
+[data-variant="atlas"] .star__dot { fill: var(--fg); }
+[data-variant="atlas"] .star--running .star__dot { animation: twinkle 2.2s ease-in-out infinite; }
+[data-variant="atlas"] .star__ring { fill: none; stroke: var(--accent); stroke-width: 1; }
+[data-variant="atlas"] .star--done .star__dot { fill: var(--fg3); }
+[data-variant="atlas"] .star__ring2 { fill: none; stroke: var(--fg3); stroke-width: .8; stroke-dasharray: 1.5 2.5; }
+[data-variant="atlas"] .state--waiting { color: var(--accent); }
+[data-variant="atlas"] .railnum { font: 10px var(--num); color: var(--fg3); margin-top: 3px; }
+[data-variant="atlas"] .railstack { display: flex; flex-direction: column; align-items: center; }
+[data-variant="atlas"] .bar { height: 1px; background: var(--line2); overflow: visible; }
+[data-variant="atlas"] .bar > span { height: 1px; background: var(--fg); position: relative; }
+[data-variant="atlas"] .bar > span::after { content: ""; position: absolute; right: -3px; top: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--fg); }
+[data-variant="atlas"] .chip { border-style: solid; border-radius: 0; }
+[data-variant="atlas"] .row--foot { border-top-color: var(--line2); }
+
+/* ===================================================================
+   Variant 4 · Standard Dark-Glass (category default, played straight)
+   =================================================================== */
+[data-variant="glass"] {
+  --bg: rgba(20, 20, 28, .62); --hover: rgba(255, 255, 255, .06); --line: rgba(255,255,255,.07); --line2: rgba(255,255,255,.12);
+  --fg: #f4f4f7; --fg2: #b4b4c0; --fg3: #9090a0; --accent: #9b8cff; --on-accent: #fff;
+  --r-input: 10px; --r-glyph: 11px;
+}
+[data-variant="glass"] .orbit {
+  --shell-r: 22px;
+  backdrop-filter: blur(28px) saturate(1.5); -webkit-backdrop-filter: blur(28px) saturate(1.5);
+  border-color: rgba(255,255,255,.1);
+}
+[data-variant="glass"] .orbit.is-open { box-shadow: 0 30px 80px -20px rgba(0,0,0,.8), 0 0 0 1px rgba(155,140,255,.08); }
+[data-variant="glass"] button.row { border-radius: 12px; }
+[data-variant="glass"] button.row:hover { background: var(--hover); }
+[data-variant="glass"] .glyph { background: rgba(255,255,255,.06); color: var(--fg); }
+[data-variant="glass"] .glyph[data-attn] { background: linear-gradient(140deg, #7c6cff, #c26bff); color: #fff; }
+[data-variant="glass"] .run { bottom: -3px; left: 50%; width: 14px; height: 3px; margin-left: -7px; border-radius: 2px; background: var(--fg2); }
+[data-variant="glass"] .head { text-transform: none; letter-spacing: 0; font-size: 12px; color: var(--fg3); font-weight: 600; }
+[data-variant="glass"] .search { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.06); }
+[data-variant="glass"] .ava { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; position: relative; background: linear-gradient(140deg, #5a4bd6, #9b5ad8); color: #fff; }
+[data-variant="glass"] .ava .ico { width: 17px; height: 17px; }
+[data-variant="glass"] .ava::after { content: ""; position: absolute; right: -2px; bottom: -2px; width: 9px; height: 9px; border-radius: 50%; border: 2px solid #1a1a22; background: var(--dot); }
+[data-variant="glass"] .ava--running { --dot: #4ade80; }
+[data-variant="glass"] .ava--waiting { --dot: #fbbf24; }
+[data-variant="glass"] .ava--done { --dot: #8b8b99; }
+[data-variant="glass"] .state--waiting { color: #fbbf24; }
+[data-variant="glass"] .bar > span { background: linear-gradient(90deg, #7c6cff, #c26bff); }
+[data-variant="glass"] .gnum { font: 600 13px var(--ui-display); }
+[data-variant="glass"] .gsub { font-size: 9.5px; color: var(--fg3); text-transform: uppercase; letter-spacing: .08em; }
+[data-variant="glass"] .railstack { display: flex; flex-direction: column; align-items: center; }
+[data-variant="glass"] .row--foot { border-top-color: var(--line); }
+
+::selection { background: var(--accent, #9b8cff); color: #000; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+}
+</style>
+</head>
+<body data-variant="oled" data-side="right">
+
+<div class="desktop" aria-hidden="true">
+  <div class="window">
+    <div class="window__bar"><span>Projekt.cs · Editor</span><span>— ▢ ✕</span></div>
+    <div class="window__body">
+      <i style="width:42%"></i><i style="width:70%"></i><i style="width:58%"></i><i style="width:80%"></i>
+      <i style="width:34%"></i><i style="width:66%"></i><i style="width:74%"></i><i style="width:50%"></i>
+      <i style="width:62%"></i><i style="width:28%"></i><i style="width:71%"></i><i style="width:45%"></i>
+    </div>
+  </div>
+  <div class="taskbar"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+
+<section class="mock" aria-label="Mockup-Steuerung">
+  <h1 id="v-name">Telemetrie-Konsole</h1>
+  <p id="v-desc"></p>
+  <p class="mock__hint" id="v-hint"></p>
+  <div class="mock__row" role="group" aria-label="Variante">
+    <button class="mock__btn" data-set-variant="telemetry">Telemetrie<kbd>1</kbd></button>
+    <button class="mock__btn" data-set-variant="oled">OLED<kbd>2</kbd></button>
+    <button class="mock__btn" data-set-variant="atlas">Sternkarte<kbd>3</kbd></button>
+    <button class="mock__btn" data-set-variant="glass">Dark-Glass<kbd>4</kbd></button>
+  </div>
+  <div class="logos" id="logos" role="group" aria-label="Logo"></div>
+  <p class="logos__desc" id="logo-desc"></p>
+  <div class="mock__row">
+    <button class="mock__btn" id="btn-side">Dock: rechts</button>
+    <button class="mock__btn" id="btn-pin" aria-pressed="false">Offen halten<kbd>P</kbd></button>
+  </div>
+</section>
+
+<aside class="orbit" id="orbit" aria-label="Orbit Sidebar">
+  <button class="orbit__tab" id="orbit-tab" aria-label="Orbit öffnen"></button>
+  <div class="orbit__inner">
+    <div class="orbit__scroll" id="orbit-scroll"></div>
+    <div id="orbit-foot"></div>
+  </div>
+</aside>
+
+<script>
+/* ---------- icons (authored, one stroke system) ---------- */
+const ICON = {
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.4"/><path d="M12 8.6h8.3M9.1 13.8 4.9 6.5M14.9 13.8 10.7 21"/>',
+  spark: '<path d="M12 3.5v17M3.5 12h17M6 6l12 12M18 6 6 18"/>',
+  code: '<path d="m8.5 8-4 4 4 4M15.5 8l4 4-4 4M13.5 5.5l-3 13"/>',
+  terminal: '<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="m7 9.5 3 2.5-3 2.5M12.5 15H17"/>',
+  chat: '<path d="M4.5 5.5h15v10h-9l-6 4z"/>',
+  folder: '<path d="M3 7.5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  cpu: '<rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3.5V7M14 3.5V7M10 17v3.5M14 17v3.5M3.5 10H7M3.5 14H7M17 10h3.5M17 14h3.5"/>',
+  memory: '<rect x="3" y="7" width="18" height="10" rx="1.5"/><path d="M7 17v3M11 17v3M15 17v3M7 10.5h2v3H7zM11 10.5h2v3h-2zM15 10.5h2v3h-2z"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+  gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M5.5 18.5l2.1-2.1M16.4 7.6l2.1-2.1"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  pin: '<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/>',
+};
+const svg = (n, c = '') => `<svg class="ico ${c}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+/* ---------- logo candidates ---------- */
+let logoUid = 0;
+/* A ringed planet built like the real thing: the back half of the ring is hidden
+   by the planet, the front half crosses over it with a clean gap cut into the planet. */
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function ringed({ planet, rx = 12.5, ry = 3, ringW = 1.8, gap = 1.1, tilt = -20, extra = '', after = '', moon = null }) {
+  const id = 'lr' + (logoUid++);
+  const back = `M${14 - rx} 14 A${rx} ${ry} 0 0 1 ${14 + rx} 14`;
+  const front = `M${14 + rx} 14 A${rx} ${ry} 0 0 1 ${14 - rx} 14`;
+  // An orbiting moon is drawn twice with the same motion: one copy under the planet
+  // (so the planet hides it on the far side), one copy over it, clipped to the near half.
+  let moonBack = '', moonFront = '', clip = '';
+  if (moon) {
+    const motion = REDUCED
+      ? `transform="translate(${14 - rx * .64} ${14 + ry * .77})"`
+      : '';
+    const anim = REDUCED ? '' : `<animateMotion dur="${moon.dur}s" repeatCount="indefinite" path="${back} A${rx} ${ry} 0 0 1 ${14 - rx} 14"/>`;
+    const dot = `<circle class="acc" r="${moon.r}" ${motion}>${anim}</circle>`;
+    clip = `<clipPath id="c${id}"><rect x="-10" y="14" width="48" height="30"/></clipPath>`;
+    moonBack = dot;
+    moonFront = `<g clip-path="url(#c${id})">${dot}</g>`;
+  }
+  return `<svg class="logo logo--v" viewBox="0 0 28 28" aria-hidden="true">
+    <defs><mask id="${id}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="48" height="48">
+      <rect x="-10" y="-10" width="48" height="48" fill="#fff"/>
+      <path d="${front}" fill="none" stroke="#000" stroke-width="${ringW + 2 * gap}" stroke-linecap="round"/></mask>${clip}</defs>
+    <g transform="rotate(${tilt} 14 14)">
+      <path d="${back}" fill="none" stroke="currentColor" stroke-width="${ringW}" stroke-linecap="round"/>
+      ${moonBack}
+      <g mask="url(#${id})">${planet}</g>
+      <path d="${front}" fill="none" stroke="currentColor" stroke-width="${ringW}" stroke-linecap="round"/>
+      ${moonFront}
+      ${extra}
+    </g>${after}</svg>`;
+}
+const LOGOS = {
+  solid: {
+    name: 'Saturn',
+    desc: 'Saturn: voller weisser Planet, der Ring läuft hinten durch und vorne mit sauberer Fuge darüber. Kleiner oranger Mond. Kräftig und auch winzig gut erkennbar.',
+    svg: () => ringed({
+      planet: '<circle cx="14" cy="14" r="7" fill="currentColor"/>',
+      after: '<circle class="acc" cx="23.2" cy="5.2" r="1.9"/>',
+    }),
+  },
+  ember: {
+    name: 'Glutkern',
+    desc: 'Glutkern: der Planet selbst ist orange, nur der feine Ring ist weiss. Wärmster und auffälligster Entwurf, die Farbe trägt das Logo.',
+    svg: () => ringed({
+      planet: '<circle class="acc" cx="14" cy="14" r="7.5"/>',
+      ringW: 1.6, gap: 1.1,
+    }),
+  },
+  phase: {
+    name: 'Halbschatten',
+    desc: 'Halbschatten: Planet mit beleuchteter und dunkler Seite, feiner Ring. Der orange Mond kreist auf dem Ring, verschwindet hinter dem Planeten und zieht vorne vorbei.',
+    svg: () => ringed({
+      planet: '<circle cx="14" cy="14" r="7" fill="#4a4a4e"/><path d="M17.5 7.94 A7 7 0 0 0 10.5 20.06 Z" fill="currentColor"/>',
+      ringW: 1.4, gap: 1,
+      moon: { r: 2, dur: 9 },
+    }),
+  },
+  saturn: {
+    name: 'Bisher',
+    desc: 'Bisher: Planet mit schräger Bahn. Zum Vergleich.',
+    svg: () => '<svg class="logo" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="4.5"/><ellipse cx="14" cy="14" rx="12" ry="5.2" transform="rotate(-24 14 14)"/><circle cx="24.6" cy="9.4" r="1.6" fill="currentColor" stroke="none"/></svg>',
+  },
+};
+const logo = () => LOGOS[S.logo].svg();
+
+/* ---------- placeholder data (Beispieldaten) ---------- */
+const APPS = [
+  { name: 'Outlook', icon: 'mail', meta: '3 ungelesen · nächster Termin 11:00', badge: 3, running: true },
+  { name: 'Chrome', icon: 'globe', meta: '12 Tabs offen', running: true },
+  { name: 'Claude', icon: 'spark', meta: '1 Chat wartet auf dich', running: true, attn: true },
+  { name: 'VS Code', icon: 'code', meta: 'Orbit', running: true },
+  { name: 'Terminal', icon: 'terminal', meta: 'PowerShell', running: false },
+  { name: 'Teams', icon: 'chat', meta: 'Keine neuen Nachrichten', running: false },
+  { name: 'Explorer', icon: 'folder', meta: 'Downloads', running: false },
+];
+const CHATS = [
+  { title: 'Sidebar-Mockup Orbit', state: 'running', note: 'Schreibt index.html …', time: 'jetzt', p: .62 },
+  { title: 'Umbraco-Migration planen', state: 'waiting', note: 'Wartet auf deine Antwort', time: '4 Min.' },
+  { title: 'SQL-Query optimieren', state: 'done', note: 'Fertig · 3 Dateien geändert', time: '12 Min.' },
+];
+const ADD = ['Kalender', 'GitHub PRs', 'Netzwerk', 'Notizen', 'GPU'];
+
+const S = {
+  variant: 'telemetry', side: 'right', pinned: false,
+  cpu: Array.from({ length: 44 }, (_, i) => 22 + Math.round(14 * Math.sin(i / 4) + Math.random() * 10)),
+  ram: .58, start: Date.now() - (3 * 3600 + 12 * 60 + 4) * 1000,
+};
+
+/* ---------- variant-specific pieces ---------- */
+const CW = 250, CH = 56;
+const pts = (a) => a.map((v, i) => [i * (CW / (a.length - 1)), CH - 4 - (v / 100) * (CH - 8)]);
+const pad = (n) => String(n).padStart(2, '0');
+
+const V = {
+  telemetry: {
+    name: 'Telemetrie-Konsole',
+    desc: 'Orbit als Bodenstation: jedes Modul ist ein Subsystem mit eigenem Kanal. Graustufen strikt auf einer Zonenskala, Amber heisst nur «live oder braucht dich». Laufende Claude-Chats kreisen, wartende pulsieren.',
+    clock: () => { const s = Math.floor((Date.now() - S.start) / 1000); return `T+ ${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`; },
+    chat: (c) => `<span class="orb orb--${c.state}"><svg viewBox="0 0 30 30"><circle class="orb__ring" cx="15" cy="15" r="10.5"/><circle class="orb__core" cx="15" cy="15" r="2.4"/><g class="orb__sat"><circle cx="15" cy="4.5" r="2.2"/></g></svg></span>`,
+    rail: (v) => `<span class="railstack"><span class="meter"><span style="--v:${v / 100}"></span></span><span class="railnum">${Math.round(v)}</span></span>`,
+    ramRail: (v) => `<span class="railstack"><span class="meter" style="height:24px"><span style="--v:${v}"></span></span></span>`,
+    chart: (a) => {
+      const p = pts(a), last = p[p.length - 1];
+      let g = '';
+      for (let x = 0; x <= CW; x += CW / 10) g += `<line x1="${x}" y1="0" x2="${x}" y2="${CH}" stroke="#1a1b1e"/>`;
+      for (let y = 0; y <= CH; y += CH / 4) g += `<line x1="0" y1="${y}" x2="${CW}" y2="${y}" stroke="#1a1b1e"/>`;
+      return `<svg class="chart" viewBox="0 0 ${CW} ${CH}" preserveAspectRatio="none">${g}<polyline points="${p.map(q => q.join(',')).join(' ')}" fill="none" stroke="#cfd1d6" stroke-width="1.2" vector-effect="non-scaling-stroke"/><circle cx="${last[0] - 2}" cy="${last[1]}" r="2.6" fill="#ffb224"/></svg>`;
+    },
+  },
+  oled: {
+    name: 'OLED-Complications',
+    desc: 'Wie ein Smartwatch-Zifferblatt: echtes Schwarz, jedes Modul ist eine Complication mit kleiner Form in der Leiste und grosser Form im Panel. Jedes Modul trägt seine eigene Farbe.',
+    clock: () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; },
+    chat: (c) => {
+      const col = { running: 'var(--t-chats)', waiting: 'var(--t-apps)', done: 'var(--t-system)' }[c.state];
+      const len = c.state === 'running' ? 28 : 101;
+      return `<span class="ring ${c.state === 'running' ? 'ring--spin' : ''}" style="--rc:${col}"><svg viewBox="0 0 42 42"><circle class="ring__track" cx="21" cy="21" r="16"/><circle class="ring__arc" cx="21" cy="21" r="16" stroke-dasharray="${len} 101" transform="rotate(-90 21 21)"/><g transform="translate(13 13) scale(.67)" stroke="${col}" fill="none" stroke-width="2" stroke-linecap="round">${ICON.spark}</g></svg></span>`;
+    },
+    rail: (v) => `<span class="ring" style="--rc:var(--t-system)"><svg viewBox="0 0 42 42"><circle class="ring__track" cx="21" cy="21" r="16"/><circle class="ring__arc" cx="21" cy="21" r="16" stroke-dasharray="${(v / 100) * 100.5} 101" transform="rotate(-90 21 21)"/><text class="ring__txt num" x="21" y="25" text-anchor="middle">${Math.round(v)}</text></svg></span>`,
+    ramRail: (v) => `<span class="ring" style="--rc:#bf5af2"><svg viewBox="0 0 42 42" style="width:30px;height:30px"><circle class="ring__track" cx="21" cy="21" r="16"/><circle class="ring__arc" cx="21" cy="21" r="16" stroke-dasharray="${v * 100.5} 101" transform="rotate(-90 21 21)"/></svg></span>`,
+    chart: (a) => {
+      const n = 22, s = a.slice(-n), bw = CW / n;
+      return `<svg class="chart" viewBox="0 0 ${CW} ${CH}" preserveAspectRatio="none">${s.map((v, i) => { const h = Math.max(4, (v / 100) * CH); return `<rect x="${i * bw + 2}" y="${CH - h}" width="${bw - 4}" height="${h}" rx="3" fill="${i === n - 1 ? '#30d158' : '#1f5130'}"/>`; }).join('')}</svg>`;
+    },
+  },
+  atlas: {
+    name: 'Sternkarte',
+    desc: 'Eine schwarze Himmelskarte: feines Koordinatennetz, Wichtigkeit als Punktgrösse, Nachtsicht-Rot nur für das, worauf du gerade zeigst oder was dich braucht. Ruhig wie ein Blick nach oben.',
+    clock: () => { const d = new Date(); return `${pad(d.getHours())}h ${pad(d.getMinutes())}m`; },
+    chat: (c) => {
+      const r = c.state === 'done' ? 2.2 : c.state === 'running' ? 3.6 : 3;
+      return `<span class="star star--${c.state}"><svg viewBox="0 0 30 30"><circle class="star__dot" cx="15" cy="15" r="${r}"/>${c.state === 'waiting' ? '<circle class="star__ring" cx="15" cy="15" r="8"/>' : ''}${c.state === 'running' ? '<circle class="star__ring2" cx="15" cy="15" r="9"/>' : ''}</svg></span>`;
+    },
+    rail: (v) => `<span class="railstack"><svg viewBox="0 0 30 30" style="width:30px;height:30px"><circle cx="15" cy="15" r="${1.5 + (v / 100) * 9}" fill="#ecebe6"/></svg><span class="railnum">${Math.round(v)}</span></span>`,
+    ramRail: (v) => `<svg viewBox="0 0 30 30" style="width:30px;height:30px"><circle cx="15" cy="15" r="${1.5 + v * 7}" fill="none" stroke="#ecebe6"/></svg>`,
+    chart: (a) => {
+      const p = pts(a);
+      return `<svg class="chart" viewBox="0 0 ${CW} ${CH}" preserveAspectRatio="none"><line x1="0" y1="${CH - 1}" x2="${CW}" y2="${CH - 1}" stroke="#2a2a2e" stroke-dasharray="2 4"/>${p.map((q, i) => `<circle cx="${q[0]}" cy="${q[1]}" r="${(0.5 + (a[i] / 100) * 2.6).toFixed(2)}" fill="${i === p.length - 1 ? '#ff5f4f' : '#ecebe6'}" opacity="${(0.35 + 0.65 * i / p.length).toFixed(2)}"/>`).join('')}</svg>`;
+    },
+  },
+  glass: {
+    name: 'Standard Dark-Glass',
+    desc: 'Die bekannte moderne Dark-Sidebar, sauber gemacht: dunkles Milchglas über dem Desktop, runde Flächen, violetter Akzent. Sicher und vertraut, dafür wenig eigenständig.',
+    clock: () => new Date().toLocaleDateString('de-CH', { weekday: 'short', day: 'numeric', month: 'short' }),
+    chat: (c) => `<span class="ava ava--${c.state}">${svg('spark')}</span>`,
+    rail: (v) => `<span class="railstack"><span class="gnum num">${Math.round(v)}%</span><span class="gsub">CPU</span></span>`,
+    ramRail: (v) => `<span class="railstack"><span class="gnum num" style="font-size:11.5px">${Math.round(v * 32)}G</span></span>`,
+    chart: (a) => {
+      const p = pts(a);
+      let d = `M${p[0][0]},${p[0][1]}`;
+      for (let i = 1; i < p.length; i++) { const [x0, y0] = p[i - 1], [x1, y1] = p[i], mx = (x0 + x1) / 2; d += ` C${mx},${y0} ${mx},${y1} ${x1},${y1}`; }
+      return `<svg class="chart" viewBox="0 0 ${CW} ${CH}" preserveAspectRatio="none"><defs><linearGradient id="gfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9b8cff" stop-opacity=".45"/><stop offset="1" stop-color="#9b8cff" stop-opacity="0"/></linearGradient></defs><path d="${d} L${CW},${CH} L0,${CH} Z" fill="url(#gfill)"/><path d="${d}" fill="none" stroke="#b7acff" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
+    },
+  },
+};
+
+/* ---------- module contract: every module renders rows (panel + rail) ---------- */
+function row(i, panel, rail, cls = '', tag = 'div', attrs = '') {
+  const inner = tag === 'button' ? 'span' : 'div';
+  return `<${tag} class="row ${cls}" style="--i:${i}" ${attrs}><${inner} class="row__panel">${panel}</${inner}><${inner} class="row__rail">${rail}</${inner}></${tag}>`;
+}
+const head = (i, title, count) => row(i, `<span class="head">${title}${count != null ? `<span class="head__count num">${count}</span>` : ''}</span>`, '', 'row--head');
+
+const MODULES = [
+  { id: 'apps', kind: 'apps', render: (n, v) =>
+      head(n(), 'Apps', APPS.length) +
+      APPS.map(a => row(n(),
+        `<span class="stack"><span class="title">${a.name}</span><span class="meta">${a.meta}</span></span>`,
+        `<span class="glyph" ${a.attn ? 'data-attn' : ''}>${svg(a.icon)}${a.badge ? `<b class="badge">${a.badge}</b>` : ''}${a.running ? '<i class="run"></i>' : ''}</span>`,
+        '', 'button', `aria-label="${a.name} öffnen"`)).join('') },
+  { id: 'claude', kind: 'chats', render: (n, v) =>
+      head(n(), 'Claude · aktive Chats', CHATS.length) +
+      CHATS.map(c => row(n(),
+        `<span class="stack"><span class="title">${c.title}</span><span class="meta state--${c.state}">${c.note}</span></span><span class="right num">${c.time}</span>`,
+        v.chat(c), 'row--chat', 'button', `aria-label="Chat ${c.title}"`)).join('') },
+  { id: 'system', kind: 'metrics', render: (n, v) =>
+      head(n(), 'System') +
+      row(n(),
+        `<span class="metric"><span class="metric__top"><span class="title">CPU</span><span class="meta">8 Kerne</span><span class="metric__val num" id="cpu-val"></span></span><span id="cpu-chart"></span></span>`,
+        `<span id="cpu-rail"></span>`, 'row--cpu') +
+      row(n(),
+        `<span class="metric"><span class="metric__top"><span class="title">Arbeitsspeicher</span><span class="metric__val num" id="ram-val"></span></span><span class="bar"><span id="ram-bar"></span></span></span>`,
+        `<span id="ram-rail"></span>`, 'row--ram') },
+];
+
+function render() {
+  const v = V[S.variant];
+  let k = 0; const n = () => k++;
+  let html = row(n(), `<span class="brand"><span class="brand__name">Orbit</span><span class="brand__clock num" id="clock"></span></span>`, logo(), 'row--brand');
+  html += row(n(), `<span class="search">${svg('search')}<span>Suchen oder fragen</span><kbd>Ctrl Space</kbd></span>`, `<span class="glyph">${svg('search')}</span>`, '', 'button', 'aria-label="Suchen"');
+  for (const m of MODULES) html += `<section class="mod mod--${m.kind}" aria-label="${m.id}">${m.render(n, v)}</section>`;
+  html += row(n(), `<span class="stack"><span class="title">Modul hinzufügen</span><span class="chips">${ADD.map(a => `<span class="chip">${a}</span>`).join('')}</span></span>`, `<span class="glyph">${svg('plus')}</span>`, 'row--add', 'button', 'aria-label="Modul hinzufügen"');
+  document.getElementById('orbit-scroll').innerHTML = html;
+  document.getElementById('orbit-foot').innerHTML = row(n(),
+    `<span class="foot-note">Beispieldaten · Mockup</span><span style="margin-left:auto;display:flex;gap:2px;padding-right:6px"><button class="iconbtn" id="pin-in" aria-label="Offen halten" aria-pressed="${S.pinned}">${svg('pin')}</button></span>`,
+    `<button class="iconbtn" aria-label="Einstellungen">${svg('gear')}</button>`, 'row--foot');
+  document.getElementById('pin-in').onclick = togglePin;
+  tick(true);
+  spreadFromCentre();
+}
+
+// each rail cell gets --d = 0 (middle) … 1 (top/bottom edge), so it appears as the bar reaches it
+function spreadFromCentre() {
+  const inner = document.querySelector('.orbit__inner');
+  const box = inner.getBoundingClientRect(), mid = box.top + box.height / 2;
+  inner.querySelectorAll('.row__rail').forEach(r => {
+    const b = r.getBoundingClientRect();
+    r.style.setProperty('--d', Math.min(1, Math.abs(b.top + b.height / 2 - mid) / (box.height / 2)).toFixed(3));
+  });
+}
+addEventListener('resize', spreadFromCentre);
+
+function tick(static_) {
+  const v = V[S.variant];
+  if (!static_) {
+    const last = S.cpu[S.cpu.length - 1];
+    let next = last + (Math.random() - .5) * 18 + (Math.random() < .08 ? 30 : 0);
+    next = Math.max(5, Math.min(96, next * .92 + 30 * .08));
+    S.cpu.push(next); S.cpu.shift();
+    S.ram = Math.max(.4, Math.min(.85, S.ram + (Math.random() - .5) * .02));
+  }
+  const c = S.cpu[S.cpu.length - 1];
+  document.getElementById('cpu-chart').innerHTML = v.chart(S.cpu);
+  document.getElementById('cpu-val').textContent = `${Math.round(c)} %`;
+  document.getElementById('cpu-rail').innerHTML = v.rail(c);
+  document.getElementById('ram-val').textContent = `${(S.ram * 32).toFixed(1)} / 32 GB`;
+  document.getElementById('ram-bar').style.setProperty('--v', S.ram);
+  document.getElementById('ram-rail').innerHTML = v.ramRail(S.ram);
+  document.getElementById('clock').textContent = v.clock();
+}
+
+/* ---------- shell behaviour: idle tab → rail on hover → panel on click ---------- */
+const orbit = document.getElementById('orbit');
+S.logo = 'phase';
+S.state = 'idle';
+let leaveT;
+function setState(s) {
+  clearTimeout(leaveT);
+  S.state = s;
+  orbit.classList.toggle('is-rail', s === 'rail');
+  orbit.classList.toggle('is-open', s === 'open');
+}
+const open = () => setState('open');
+orbit.addEventListener('mouseenter', () => { clearTimeout(leaveT); if (S.state === 'idle') setState('rail'); });
+orbit.addEventListener('mouseleave', () => {
+  if (S.pinned) return;
+  clearTimeout(leaveT);
+  leaveT = setTimeout(() => setState('idle'), S.state === 'open' ? 500 : 250);
+});
+// any click on the rail opens the panel; only in the open panel do clicks act on items
+orbit.addEventListener('click', (e) => {
+  if (S.state !== 'open') { e.preventDefault(); e.stopPropagation(); open(); }
+}, true);
+document.addEventListener('pointerdown', (e) => { if (S.state !== 'idle' && !S.pinned && !orbit.contains(e.target)) setState('idle'); });
+orbit.addEventListener('focusin', () => { if (S.state === 'idle') setState('rail'); });
+orbit.addEventListener('focusout', (e) => { if (!S.pinned && !orbit.contains(e.relatedTarget)) setState('idle'); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !S.pinned) setState('idle'); });
+
+function setVariant(name) {
+  S.variant = name;
+  document.body.dataset.variant = name;
+  document.querySelectorAll('[data-set-variant]').forEach(b => b.setAttribute('aria-pressed', b.dataset.setVariant === name));
+  document.getElementById('v-name').textContent = V[name].name;
+  document.getElementById('v-desc').textContent = V[name].desc;
+  render();
+}
+function togglePin() {
+  S.pinned = !S.pinned;
+  document.getElementById('btn-pin').setAttribute('aria-pressed', S.pinned);
+  const p = document.getElementById('pin-in'); if (p) p.setAttribute('aria-pressed', S.pinned);
+  setState(S.pinned ? 'open' : 'idle');
+}
+const hint = () => document.getElementById('v-hint').textContent =
+  `Zeig auf das Orbit-Logo am ${S.side === 'right' ? 'rechten' : 'linken'} Rand: die Leiste entfaltet sich. Klick irgendwo darauf, um das Panel zu öffnen. Esc oder wegklicken schliesst.`;
+function toggleSide() {
+  S.side = S.side === 'right' ? 'left' : 'right';
+  document.body.dataset.side = S.side;
+  document.getElementById('btn-side').textContent = `Dock: ${S.side === 'right' ? 'rechts' : 'links'}`;
+  hint();
+}
+hint();
+document.querySelectorAll('[data-set-variant]').forEach(b => b.onclick = () => setVariant(b.dataset.setVariant));
+document.getElementById('btn-pin').onclick = togglePin;
+document.getElementById('btn-side').onclick = toggleSide;
+addEventListener('keydown', (e) => {
+  const map = { '1': 'telemetry', '2': 'oled', '3': 'atlas', '4': 'glass' };
+  if (map[e.key]) setVariant(map[e.key]);
+  if (e.key === 'p' || e.key === 'P') togglePin();
+  if (e.key === 'l' || e.key === 'L') { const k = Object.keys(LOGOS); setLogo(k[(k.indexOf(S.logo) + 1) % k.length]); }
+});
+
+function setLogo(key) {
+  S.logo = key;
+  document.getElementById('orbit-tab').innerHTML = logo();
+  document.querySelectorAll('[data-set-logo]').forEach(b => b.setAttribute('aria-pressed', b.dataset.setLogo === key));
+  document.getElementById('logo-desc').textContent = LOGOS[key].desc;
+  if (document.getElementById('orbit-scroll').innerHTML) render();
+}
+document.getElementById('logos').innerHTML = Object.entries(LOGOS).map(([k, l]) => `
+  <button class="logo-tile" data-set-logo="${k}" aria-pressed="false">
+    ${l.svg()}
+    <span class="logo-tile__sizes"><span class="logo-tile__sq">${l.svg()}</span><span class="logo-tile__xs">${l.svg()}</span></span>
+    <span class="logo-tile__name">${l.name}</span>
+  </button>`).join('');
+document.querySelectorAll('[data-set-logo]').forEach(b => b.onclick = () => setLogo(b.dataset.setLogo));
+
+setLogo('phase');
+setVariant('oled');
+setInterval(() => tick(false), 1000);
+</script>
+</body>
+</html>

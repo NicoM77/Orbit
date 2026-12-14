@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+<title>Orbit</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-side="right">
+<aside class="orbit" id="orbit" aria-label="Orbit">
+  <button class="orbit__tab" id="tab" aria-label="Orbit öffnen">
+    <!-- Halbschatten: ringed planet, lit and dark side, moon orbiting on the ring -->
+    <svg class="logo" viewBox="0 0 28 28" aria-hidden="true">
+      <defs>
+        <mask id="gap" maskUnits="userSpaceOnUse" x="-10" y="-10" width="48" height="48">
+          <rect x="-10" y="-10" width="48" height="48" fill="#fff"/>
+          <path d="M26.5 14A12.5 3 0 0 1 1.5 14" fill="none" stroke="#000" stroke-width="3.4" stroke-linecap="round"/>
+        </mask>
+        <clipPath id="near"><rect x="-10" y="14" width="48" height="30"/></clipPath>
+      </defs>
+      <g transform="rotate(-20 14 14)">
+        <path d="M1.5 14A12.5 3 0 0 1 26.5 14" class="track"/>
+        <circle class="moon" r="2" cx="1.5" cy="14"/>
+        <g mask="url(#gap)">
+          <circle cx="14" cy="14" r="7" fill="#4a4a4e"/>
+          <path d="M17.5 7.94A7 7 0 0 0 10.5 20.06Z" fill="currentColor"/>
+        </g>
+        <path d="M26.5 14A12.5 3 0 0 1 1.5 14" class="track"/>
+        <g clip-path="url(#near)"><circle class="moon" r="2" cx="1.5" cy="14"/></g>
+      </g>
+    </svg>
+  </button>
+  <div class="orbit__inner">
+    <div class="orbit__scroll" id="scroll"></div>
+    <div id="foot"></div>
+  </div>
+</aside>
+<script src="app.js"></script>
+</body>
+</html>

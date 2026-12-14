@@ -1,0 +1,10 @@
+{
+  "type": "charts",
+  "title": "System",
+  "color": "#30d158",
+  "charts": [
+    { "label": "CPU", "source": "cpu", "kind": "bars", "rail": "ring" },
+    { "label": "Arbeitsspeicher", "source": "ram", "kind": "meter", "rail": "ring", "color": "#bf5af2" },
+    { "label": "Laufwerk C:", "source": "disk:C:\\", "kind": "meter", "rail": "none", "color": "#64d2ff" }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "type": "shortcuts",
+  "title": "Apps",
+  "color": "#ff9f0a",
+  "items": [
+    { "name": "Outlook", "subtitle": "Mail und Kalender", "target": "outlook.exe", "icon": "mail", "process": "outlook.exe" },
+    { "name": "Chrome", "subtitle": "Browser", "target": "chrome.exe", "icon": "icons/chrome.svg", "process": "chrome.exe" },
+    { "name": "Claude", "subtitle": "claude.ai", "target": "https://claude.ai", "icon": "spark" },
+    { "name": "VS Code", "subtitle": "Editor", "target": "%LOCALAPPDATA%\\Programs\\Microsoft VS Code\\Code.exe", "process": "code.exe" },
+    { "name": "Terminal", "subtitle": "Windows Terminal", "target": "wt.exe", "icon": "terminal", "process": "windowsterminal.exe" },
+    { "name": "Downloads", "subtitle": "Ordner", "target": "%USERPROFILE%\\Downloads", "icon": "folder" }
+  ]
+}

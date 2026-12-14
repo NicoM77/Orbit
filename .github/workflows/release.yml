@@ -1,0 +1,50 @@
+# Every push to main: next version tag (v1.0.N), Windows build, GitHub release.
+# The installer (Orbit-Setup) updates itself from these releases; the portable exe does not.
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Next version
+        id: version
+        shell: bash
+        run: |
+          last=$(git tag -l 'v*' --sort=-v:refname | head -n1)
+          if [ -z "$last" ]; then next=1.0.0; else IFS=. read -r a b c <<< "${last#v}"; next="$a.$b.$((c + 1))"; fi
+          echo "next=$next" >> "$GITHUB_OUTPUT"
+
+      - run: npm ci
+
+      - run: npm version ${{ steps.version.outputs.next }} --no-git-tag-version
+
+      - name: Tag
+        shell: bash
+        run: |
+          git tag "v${{ steps.version.outputs.next }}"
+          git push origin "v${{ steps.version.outputs.next }}"
+
+      - name: Build and publish
+        run: npx electron-builder --win --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
