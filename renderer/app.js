@@ -160,7 +160,8 @@ function render() {
     const cells = m.rail !== false && RAIL[m.type](m);
     if (cells) rail += `<div class="rgroup" ${tint}>${cells}</div>`;
   }
-  $('#scroll').innerHTML = top + hits + mods;
+  $('#ptop').innerHTML = top;
+  $('#scroll').innerHTML = hits + mods;
   $('#rail').innerHTML = rail;
   $('#foot').innerHTML = prow(
     `<span class="foot-note">Orbit</span><span style="margin-left:auto;display:flex;gap:2px;padding-right:8px"><button class="iconbtn" id="pin" aria-label="Offen halten" aria-pressed="${pinned}">${svg('pin')}</button></span>`,

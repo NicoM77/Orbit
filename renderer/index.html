@@ -8,6 +8,8 @@
 </head>
 <body data-side="right">
 <aside class="orbit" id="orbit" aria-label="Orbit">
+  <!-- the box never moves or resizes: only its clip grows, so nothing inside shifts by a pixel while it animates -->
+  <div class="orbit__body">
   <button class="orbit__tab" id="tab" aria-label="Orbit öffnen">
     <!-- Halbschatten: ringed planet, lit and dark side, moon orbiting on the ring -->
     <svg class="logo" viewBox="0 0 28 28" aria-hidden="true">
@@ -33,7 +35,9 @@
   <div class="orbit__inner">
     <!-- big sidebar: opens on click -->
     <div class="orbit__panel">
-      <div class="orbit__scroll" id="scroll"></div>
+      <div id="ptop"></div>
+      <!-- cards centred vertically like the rail's icons, still scrolling when they overflow -->
+      <div class="orbit__scroll"><div class="panel__list" id="scroll"></div></div>
       <div id="foot"></div>
     </div>
     <!-- mini sidebar: its own column on the screen edge, icons centred, never moved by the panel -->
@@ -42,6 +46,7 @@
       <div class="rail__mid"><div class="rail__list" id="rail"></div></div>
       <div id="railfoot"></div>
     </div>
+  </div>
   </div>
 </aside>
 <script src="app.js"></script>
