@@ -1,10 +1,10 @@
 :root {
   --rail: 52px;
   --open: 360px;
-  --gap: 10px;
+  --top: 10px; --bottom: 10px; --edge: 10px;       /* set from "margin" in orbit.json */
   --tab: 52px;
   --radius: 20px;
-  --full: calc(100vh - 2 * var(--gap));
+  --full: calc(100vh - var(--top) - var(--bottom));
   --bg: #000; --card: #111113; --line: #1c1c1e; --line2: #2c2c2e; --hover: #1a1a1c;
   --fg: #fff; --fg2: #aeaeb2; --fg3: #8e8e93;
   --accent: #ff9f0a; --running: #64d2ff; --waiting: #ff9f0a; --done: #30d158; --error: #ff453a;
@@ -26,7 +26,7 @@ svg { display: block; }
 
 /* ---------- shell: idle square → full-height rail → open panel ---------- */
 .orbit {
-  position: fixed; top: 50%; right: var(--gap);
+  position: fixed; top: calc(var(--top) + var(--full) / 2); right: var(--edge);
   transform: translateY(-50%);
   width: calc(var(--rail) + 2px); height: var(--tab);
   overflow: hidden;
@@ -34,7 +34,7 @@ svg { display: block; }
   box-shadow: 0 8px 24px -10px rgba(0, 0, 0, .6);
   transition: width .38s var(--shrink), height .5s var(--shrink) .16s, border-color .3s;
 }
-[data-side="left"] .orbit { right: auto; left: var(--gap); }
+[data-side="left"] .orbit { right: auto; left: var(--edge); }
 .orbit.is-rail, .orbit.is-open { height: var(--full); transition: width .55s var(--grow), height .7s var(--grow), border-color .3s; }
 .orbit.is-rail { cursor: pointer; }
 .orbit.is-open { width: calc(var(--open) + 2px); }

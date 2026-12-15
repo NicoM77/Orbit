@@ -99,9 +99,12 @@ config/
   "accent": "#ff9f0a",
   "interval": 2000,             // chart sampling in ms
   "hoverOpen": 1500,            // open the panel after hovering this long, in ms; 0 = never
+  "margin": { "top": "5%", "bottom": 10, "edge": "12px" },   // space around the sidebar, see below
   "modules": ["apps", "claude", "system"]   // order; omit to load every folder alphabetically
 }
 ```
+
+`margin` sets the space between the sidebar and the screen: `top` and `bottom` set its height, `edge` its distance from the screen edge. Each value is a number or `"12px"` in pixels, or a percentage: `top` and `bottom` of the screen height, `edge` of its width. Missing values stay at 10 px; `"margin": 24` or `"margin": "2%"` sets all three at once. The idle logo sits centred between top and bottom.
 
 Every `module.json` also takes these fields:
 
