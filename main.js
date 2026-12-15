@@ -59,7 +59,7 @@ async function loadConfig() {
     if (m.icon) m.icon = await iconFor(m.icon, dir);   // module icon: shown in the rail for list modules
     modules.push({ ...m, id, dir });
   }
-  return { side: 'right', hotkey: 'Control+Alt+Space', autostart: false, accent: '#ff9f0a', interval: 2000, hoverOpen: 5000, ...root, modules };
+  return { side: 'right', hotkey: 'Control+Alt+Space', autostart: false, accent: '#ff9f0a', interval: 2000, hoverOpen: 1500, ...root, modules };
 }
 
 /* ---------- scripts (modules may run their own Node code) ---------- */

@@ -33,13 +33,13 @@ let leaveTimer;
 const hist = {};                     // chart key -> recent values
 const last = {};                     // chart key -> last {value,text}
 
-/* ---------- row building ---------- */
+/* ---------- building: the panel (big sidebar) and the rail (mini sidebar) are separate columns ---------- */
 let rowIndex = 0;
-function row(panel, rail, { cls = '', attrs = '', tag = 'div' } = {}) {
-  const inner = tag === 'button' ? 'span' : 'div';
-  return `<${tag} class="row ${cls}" style="--i:${rowIndex++}" ${attrs}><${inner} class="row__panel">${panel}</${inner}><${inner} class="row__rail">${rail}</${inner}></${tag}>`;
-}
-const head = (title, count, rail = '') => row(`<span class="head">${esc(title)}${count != null ? `<span class="num">${count}</span>` : ''}</span>`, rail, { cls: rail ? 'row--head row--head-icon' : 'row--head' });
+const prow = (html, { cls = '', attrs = '', tag = 'div' } = {}) =>
+  `<${tag} class="prow ${cls}" style="--i:${rowIndex++}" ${attrs}>${html}</${tag}>`;
+const rcell = (html, { cls = '', attrs = '', tag = 'div' } = {}) => `<${tag} class="rcell ${cls}" ${attrs}>${html}</${tag}>`;
+const head = (title, count) => prow(`<span class="head">${esc(title)}${count != null ? `<span class="num">${count}</span>` : ''}</span>`, { cls: 'prow--head' });
+const runDot = (it) => (it.process ? `<i class="run" hidden data-proc="${esc(it.process.toLowerCase())}"></i>` : '');
 
 function ring(value, color, { text = true } = {}) {
   const len = Math.max(0, Math.min(100, value)) * 1.005;
@@ -54,37 +54,48 @@ const ago = (t) => {
   return m < 1 ? 'jetzt' : m < 60 ? `${m} Min.` : `${Math.round(m / 60)} Std.`;
 };
 
-/* ---------- module renderers ---------- */
-const MODULES = {
-  shortcuts: (m) => head(m.title, m.items?.length) + (m.items || []).map((it, i) => row(
-    `<span class="stack"><span class="title">${esc(it.name)}</span>${it.subtitle ? `<span class="meta">${esc(it.subtitle)}</span>` : ''}</span>`,
-    `<span class="glyph">${iconHTML(it.icon, it.name)}${it.process ? `<i class="run" hidden data-proc="${esc(it.process.toLowerCase())}"></i>` : ''}</span>`,
-    { tag: 'button', attrs: `data-m="${esc(m.id)}" data-i="${i}" data-name="${esc(it.name.toLowerCase())}" aria-label="${esc(it.name)}"` },
+/* ---------- module renderers: PANEL for the big sidebar, RAIL for the mini sidebar ---------- */
+const PANEL = {
+  shortcuts: (m) => head(m.title, m.items?.length) + (m.items || []).map((it, i) => prow(
+    `<span class="glyph glyph--sm">${iconHTML(it.icon, it.name)}${runDot(it)}</span>`
+    + `<span class="stack"><span class="title">${esc(it.name)}</span>${it.subtitle ? `<span class="meta">${esc(it.subtitle)}</span>` : ''}</span>`,
+    { tag: 'button', attrs: `data-m="${esc(m.id)}" data-i="${i}" data-name="${esc(it.name.toLowerCase())}"` },
   )).join(''),
 
-  list: (m) => head(m.title, null, m.icon ? `<span class="glyph" data-sum="${esc(m.id)}">${iconHTML(m.icon, m.title)}<i class="badge" hidden></i><i class="run run--live" hidden></i></span>` : '')
-    + `<div class="list" data-list="${esc(m.id)}"></div>`,
+  list: (m) => head(m.title) + `<div class="list" data-list="${esc(m.id)}"></div>`,
 
-  charts: (m) => head(m.title) + (m.charts || []).map((c, i) => {
-    const tall = c.kind === 'bars' || c.kind === 'line';
-    return row(
-      `<span class="metric${c.kind === 'value' ? ' metric--big' : ''}"><span class="metric__top"><span class="title">${esc(c.label)}</span><span class="num" data-text></span></span><span data-viz></span></span>`,
-      '<span data-rail></span>',
-      { cls: tall ? 'row--chart-tall' : 'row--chart', attrs: `data-chart="${esc(m.id)}:${i}"` },
-    );
-  }).join(''),
+  charts: (m) => head(m.title) + (m.charts || []).map((c, i) => prow(
+    `<span class="metric${c.kind === 'value' ? ' metric--big' : ''}"><span class="metric__top"><span class="title">${esc(c.label)}</span><span class="num" data-text></span></span><span data-viz></span></span>`,
+    { cls: c.kind === 'bars' || c.kind === 'line' ? 'prow--tall' : 'prow--item', attrs: `data-chart="${esc(m.id)}:${i}"` },
+  )).join(''),
+};
+
+const RAIL = {
+  shortcuts: (m) => rcell('', { cls: 'rcell--head' }) + (m.items || []).map((it, i) => rcell(
+    `<span class="glyph">${iconHTML(it.icon, it.name)}${runDot(it)}</span>`,
+    { tag: 'button', attrs: `data-m="${esc(m.id)}" data-i="${i}" aria-label="${esc(it.name)}" title="${esc(it.name)}"` },
+  )).join(''),
+
+  // one icon for the whole list: badge for waiting rows, pulsing dot while one runs
+  list: (m) => (m.icon ? rcell(`<span class="glyph" data-sum="${esc(m.id)}">${iconHTML(m.icon, m.title)}<i class="badge" hidden></i><i class="run run--live" hidden></i></span>`, { attrs: `title="${esc(m.title)}"` }) : ''),
+
+  charts: (m) => {
+    const cells = (m.charts || []).map((c, i) => (c.rail === 'none' ? '' : rcell(`<span data-rchart="${esc(m.id)}:${i}"></span>`, { attrs: `title="${esc(c.label)}"` }))).join('');
+    return cells && rcell('', { cls: 'rcell--head' }) + cells;
+  },
 };
 
 function renderList(id, items) {
   const box = document.querySelector(`[data-list="${CSS.escape(id)}"]`);
-  if (!box) return;
   const m = cfg.modules.find((x) => x.id === id);
-  rowIndex = 12;
-  box.innerHTML = items.length ? items.map((it, i) => row(
-    `<span class="stack"><span class="title"><i class="sdot state--${esc(it.state || 'done')}"></i>${esc(it.title)}</span><span class="meta state--${esc(it.state)}">${esc(it.subtitle)}</span></span><span class="right num">${ago(it.time)}</span>`,
-    '',
-    { tag: 'button', cls: 'row--chart', attrs: `data-m="${esc(id)}" data-i="${i}" data-list-item data-name="${esc(String(it.title).toLowerCase())}"` },
-  )).join('') : row(`<span class="meta">${esc(m?.empty || 'Nichts aktiv')}</span>`, '');
+  if (box) {
+    rowIndex = 12;
+    box.innerHTML = items.length ? items.map((it, i) => prow(
+      `<span class="stack"><span class="title"><i class="sdot state--${esc(it.state || 'done')}"></i>${esc(it.title)}</span><span class="meta state--${esc(it.state)}">${esc(it.subtitle)}</span></span><span class="right num">${ago(it.time)}</span>`,
+      { tag: 'button', cls: 'prow--item', attrs: `data-m="${esc(id)}" data-i="${i}" data-name="${esc(String(it.title).toLowerCase())}"` },
+    )).join('') : prow(`<span class="meta">${esc(m?.empty || 'Nichts aktiv')}</span>`);
+    filter($('#q')?.value || '');      // keep an active search applied to the refreshed rows
+  }
   const sum = document.querySelector(`[data-sum="${CSS.escape(id)}"]`);
   if (sum) {
     const waiting = items.filter((it) => it.state === 'waiting' || it.state === 'error').length;
@@ -92,7 +103,6 @@ function renderList(id, items) {
     sum.querySelector('.badge').textContent = waiting;
     sum.querySelector('.run').hidden = !items.some((it) => it.state === 'running');
   }
-  spread();
 }
 
 /* chart kinds: bars, line, meter, ring, value */
@@ -116,35 +126,47 @@ const VIZ = {
 };
 
 function drawChart(key) {
-  const el = document.querySelector(`[data-chart="${CSS.escape(key)}"]`);
   const v = last[key];
-  if (!el || !v) return;
+  if (!v) return;
   const [id, i] = key.split(':');
   const m = cfg.modules.find((x) => x.id === id);
-  const c = m.charts[i];
+  const c = m?.charts?.[i];
+  if (!c) return;
   const color = c.color || m.color || 'var(--accent)';
-  el.querySelector('[data-text]').textContent = v.text ?? Math.round(v.value);
-  el.querySelector('[data-viz]').innerHTML = (VIZ[c.kind] || VIZ.meter)(hist[key], color);
-  const rail = c.rail || 'ring';
-  el.querySelector('[data-rail]').innerHTML = rail === 'ring' ? ring(v.value, color) : rail === 'value' ? `<span class="num">${Math.round(v.value)}</span>` : '';
+  const el = document.querySelector(`[data-chart="${CSS.escape(key)}"]`);
+  if (el) {
+    el.querySelector('[data-text]').textContent = v.text ?? Math.round(v.value);
+    el.querySelector('[data-viz]').innerHTML = (VIZ[c.kind] || VIZ.meter)(hist[key], color);
+  }
+  const r = document.querySelector(`[data-rchart="${CSS.escape(key)}"]`);
+  if (r) r.innerHTML = c.rail === 'value' ? `<span class="num">${Math.round(v.value)}</span>` : ring(v.value, color);
 }
 
+/* "rail": false keeps a module out of the mini sidebar, "panel": false out of the big one
+   (shortcuts then still show up in the panel as search hits) */
 function render() {
   rowIndex = 0;
   document.body.dataset.side = cfg.side;
   document.documentElement.style.setProperty('--accent', cfg.accent);
-  let html = row('<span class="brand"><b>Orbit</b><span id="clock"></span></span>', '', { cls: 'row--brand' });
-  html += row(`<label class="search">${svg('search')}<input id="q" placeholder="Suchen und Enter" spellcheck="false"></label>`, `<span class="glyph">${svg('search')}</span>`);
+  const top = prow('<span class="brand"><b>Orbit</b><span id="clock"></span></span>', { cls: 'prow--brand' })
+    + prow(`<label class="search">${svg('search')}<input id="q" placeholder="Suchen und Enter" spellcheck="false"></label>`);
+  let hits = '', mods = '';
+  let rail = rcell(`<span class="glyph">${svg('search')}</span>`, { attrs: 'title="Suchen"' });
   for (const m of cfg.modules) {
-    if (!MODULES[m.type]) continue;
-    html += `<section class="mod" style="--tint:${esc(m.color || 'var(--accent)')}">${MODULES[m.type](m)}</section>`;
+    if (!PANEL[m.type]) continue;
+    const tint = `style="--tint:${esc(m.color || 'var(--accent)')}"`;
+    if (m.panel !== false) mods += `<section class="mod" ${tint}>${PANEL[m.type](m)}</section>`;
+    else if (m.type === 'shortcuts') hits += `<section class="mod mod--hits" ${tint} hidden>${PANEL.shortcuts(m)}</section>`;
+    const cells = m.rail !== false && RAIL[m.type](m);
+    if (cells) rail += `<div class="rgroup" ${tint}>${cells}</div>`;
   }
-  $('#scroll').innerHTML = html;
-  $('#foot').innerHTML = row(
+  $('#scroll').innerHTML = top + hits + mods;
+  $('#rail').innerHTML = rail;
+  $('#foot').innerHTML = prow(
     `<span class="foot-note">Orbit</span><span style="margin-left:auto;display:flex;gap:2px;padding-right:8px"><button class="iconbtn" id="pin" aria-label="Offen halten" aria-pressed="${pinned}">${svg('pin')}</button></span>`,
-    `<button class="iconbtn" id="settings" aria-label="Konfig-Ordner öffnen">${svg('gear')}</button>`,
-    { cls: 'row--foot' },
+    { cls: 'prow--foot' },
   );
+  $('#railfoot').innerHTML = rcell(`<button class="iconbtn" id="settings" aria-label="Konfig-Ordner öffnen">${svg('gear')}</button>`, { cls: 'rcell--foot' });
   Object.keys(last).forEach(drawChart);
   clock();
   spread();
@@ -153,7 +175,7 @@ function render() {
 /* rail cells fade in from the middle outwards as the bar grows */
 function spread() {
   const box = $('.orbit__inner').getBoundingClientRect(), mid = box.top + box.height / 2;
-  document.querySelectorAll('.row__rail').forEach((r) => {
+  document.querySelectorAll('.rcell').forEach((r) => {
     const b = r.getBoundingClientRect();
     r.style.setProperty('--d', Math.min(1, Math.abs(b.top + b.height / 2 - mid) / (box.height / 2)).toFixed(3));
   });
@@ -192,10 +214,12 @@ bar.addEventListener('mouseleave', () => {
 });
 
 bar.addEventListener('click', (e) => {
-  // rail: a click on a visible icon launches it directly; anywhere else opens the panel
-  const t = state !== 'idle' && e.target.closest('[data-m]');
-  if (t && (state === 'open' || e.target.closest('.row__rail')?.childElementCount)) return go(t);
-  if (state !== 'idle' && e.target.closest('#settings')) return window.orbit.send('openConfig');
+  // a click on an icon or row launches it; anywhere else opens the panel
+  if (state !== 'idle') {
+    const t = e.target.closest('[data-m]');
+    if (t) return go(t);
+    if (e.target.closest('#settings')) return window.orbit.send('openConfig');
+  }
   if (state !== 'open') { e.preventDefault(); e.stopPropagation(); setState('open'); $('#q')?.focus(); return; }
   if (e.target.closest('#pin')) { pinned = !pinned; e.target.closest('#pin').setAttribute('aria-pressed', pinned); }
 }, true);
@@ -208,13 +232,20 @@ function go(el) {
 /* search: filters shortcuts and list items, Enter launches the first hit */
 function filter(q) {
   q = q.trim().toLowerCase();
-  document.querySelectorAll('[data-name]').forEach((r) => { r.hidden = q && !r.dataset.name.includes(q); });
+  document.querySelectorAll('#scroll [data-name]').forEach((r) => { r.hidden = q && !r.dataset.name.includes(q); });
+  // while searching, cards without a hit fold away (charts stay); search-only apps show up only as hits
+  document.querySelectorAll('#scroll .mod').forEach((s) => {
+    const searchable = s.querySelector('[data-name], [data-list]');
+    if (!searchable) return;
+    const hit = !!s.querySelector('[data-name]:not([hidden])');
+    s.hidden = s.classList.contains('mod--hits') ? !q || !hit : !!q && !hit;
+  });
 }
 document.addEventListener('input', (e) => { if (e.target.id === 'q') filter(e.target.value); });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { if (!pinned) setState('idle'); return; }
   if (e.key === 'Enter' && e.target.id === 'q') {
-    const hit = [...document.querySelectorAll('[data-m]')].find((r) => !r.hidden);
+    const hit = [...document.querySelectorAll('#scroll [data-m]')].find((r) => !r.closest('[hidden]'));
     if (hit) go(hit);
   }
 });

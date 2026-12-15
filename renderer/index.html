@@ -31,8 +31,17 @@
     </svg>
   </button>
   <div class="orbit__inner">
-    <div class="orbit__scroll" id="scroll"></div>
-    <div id="foot"></div>
+    <!-- big sidebar: opens on click -->
+    <div class="orbit__panel">
+      <div class="orbit__scroll" id="scroll"></div>
+      <div id="foot"></div>
+    </div>
+    <!-- mini sidebar: its own column on the screen edge, icons centred, never moved by the panel -->
+    <div class="orbit__rail">
+      <div class="rcell rcell--brand"></div>
+      <div class="rail__mid"><div class="rail__list" id="rail"></div></div>
+      <div id="railfoot"></div>
+    </div>
   </div>
 </aside>
 <script src="app.js"></script>

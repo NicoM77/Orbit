@@ -15,13 +15,13 @@ const demo = {
   config: {
     side: 'right', accent: '#ff9f0a', hoverOpen: 0,
     modules: [
-      { id: 'apps', type: 'shortcuts', title: 'Apps', color: '#ff9f0a', items: [
+      { id: 'apps', type: 'shortcuts', title: 'Apps', color: '#ff9f0a', panel: false, items: [
         { name: 'Outlook', subtitle: 'Mail und Kalender', icon: 'mail', process: 'outlook.exe' },
         { name: 'Chrome', subtitle: 'Browser', icon: chrome, process: 'chrome.exe' },
         { name: 'Claude', subtitle: 'claude.ai', icon: 'spark' },
         { name: 'VS Code', subtitle: 'Editor', icon: 'code', process: 'code.exe' },
       ] },
-      { id: 'claude', type: 'list', title: 'Claude · Sessions', color: '#64d2ff', icon: 'spark' },
+      { id: 'claude', type: 'list', title: 'Claude · Sessions', color: '#64d2ff', icon: 'spark', rail: false },
       { id: 'system', type: 'charts', title: 'System', color: '#30d158', charts: [
         { label: 'CPU', kind: 'bars', rail: 'ring' },
         { label: 'Arbeitsspeicher', kind: 'meter', rail: 'ring', color: '#bf5af2' },
@@ -97,8 +97,8 @@ app.whenReady().then(async () => {
   const url = (img) => `data:image/png;base64,${img.toPNG().toString('base64')}`;
   await load(strip([
     [url(idle), '1 · Idle', 'just the logo on the screen edge'],
-    [url(rail), '2 · Hover', 'the rail: icons and live status'],
-    [url(open), '3 · Click', 'the panel with every module'],
+    [url(rail), '2 · Hover', 'the rail: apps and live status'],
+    [url(open), '3 · Click', 'the panel: sessions and charts'],
   ]), 3 * (W / 2) + 2 * 28 + 72, H + 100);
   out('states.png', (await grab()).resize({ width: 1600, quality: 'best' }));
   app.quit();

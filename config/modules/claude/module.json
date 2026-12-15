@@ -2,6 +2,7 @@
   "type": "list",
   "title": "Claude · Sessions",
   "color": "#64d2ff",
+  "rail": false,
   "icon": "spark",
   "script": "sessions.js",
   "interval": 5000,
