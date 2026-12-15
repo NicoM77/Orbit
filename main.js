@@ -8,7 +8,7 @@ const { spawn, execFile } = require('child_process');
 
 if (!app.requestSingleInstanceLock()) app.exit(0);
 
-const WIDTH = 420;                                   // panel 362 + edge gap + room for the shadow
+const WIDTH = 410;                                   // panel 362 + room for the shadow; the edge margin comes on top
 const SETTINGS = path.join(app.getPath('userData'), 'settings.json');
 const DEFAULTS = app.isPackaged ? path.join(process.resourcesPath, 'config') : path.join(__dirname, 'config');
 const MIME = { '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif' };
@@ -169,11 +169,33 @@ function launch({ module: id, index }) {
 }
 
 /* ---------- window ---------- */
+let margins = { top: 10, bottom: 10, edge: 10 };      // resolved px, sent to the renderer
+
+/* a length from the config: 12 or "12px" in px, "10%" of total */
+function length(v, total, fallback) {
+  if (typeof v === 'number' && Number.isFinite(v)) return Math.max(0, Math.round(v));
+  const m = /^\s*(\d+(?:\.\d+)?)\s*(%|px)?\s*$/i.exec(String(v ?? ''));
+  if (!m) return fallback;
+  return Math.round(m[2] === '%' ? (total * Number(m[1])) / 100 : Number(m[1]));
+}
+
+/* "margin": 10 | "5%" | { top, bottom, edge }; top/bottom % of the screen height, edge % of its width */
+function resolveMargins(spec, a) {
+  const g = spec && typeof spec === 'object' ? spec : { top: spec, bottom: spec, edge: spec };
+  let top = length(g.top, a.height, 10), bottom = length(g.bottom, a.height, 10);
+  const room = Math.max(0, a.height - 160);           // the open sidebar keeps at least 160 px of height
+  if (top + bottom > room) { const k = room / (top + bottom); top = Math.floor(top * k); bottom = Math.floor(bottom * k); }
+  return { top, bottom, edge: Math.min(length(g.edge, a.width, 10), Math.round(a.width / 2)) };
+}
+
 function place() {
   const displays = screen.getAllDisplays();
   const d = (typeof cfg.display === 'number' && displays[cfg.display]) || screen.getPrimaryDisplay();
   const a = d.workArea;
-  win.setBounds({ x: cfg.side === 'left' ? a.x : a.x + a.width - WIDTH, y: a.y, width: WIDTH, height: a.height });
+  margins = resolveMargins(cfg.margin, a);
+  const width = WIDTH + margins.edge;
+  win.setBounds({ x: cfg.side === 'left' ? a.x : a.x + a.width - width, y: a.y, width, height: a.height });
+  send('margins', margins);
 }
 
 function publicConfig() {
@@ -182,7 +204,7 @@ function publicConfig() {
     items: m.items?.map(({ target, args, ...it }) => it),
     charts: m.charts?.map(({ source, ...c }) => c),
   });
-  return { side: cfg.side, accent: cfg.accent, hoverOpen: cfg.hoverOpen, modules: cfg.modules.map(strip) };
+  return { side: cfg.side, accent: cfg.accent, hoverOpen: cfg.hoverOpen, margins, modules: cfg.modules.map(strip) };
 }
 
 async function reload() {
@@ -294,7 +316,7 @@ app.whenReady().then(async () => {
   cfg = await loadConfig();
 
   win = new BrowserWindow({
-    width: WIDTH, height: 600, show: false, frame: false, transparent: true, backgroundColor: '#00000000',
+    width: WIDTH + margins.edge, height: 600, show: false, frame: false, transparent: true, backgroundColor: '#00000000',
     resizable: false, movable: false, minimizable: false, maximizable: false, fullscreenable: false,
     skipTaskbar: true, alwaysOnTop: true, hasShadow: false,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), sandbox: true, spellcheck: false },

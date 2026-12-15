@@ -260,7 +260,12 @@ document.addEventListener('keydown', (e) => {
 })();
 
 /* ---------- IPC from main ---------- */
-window.orbit.on('config', (c) => { cfg = c; render(); });
+function applyMargins(g) {
+  if (!g) return;
+  for (const k of ['top', 'bottom', 'edge']) document.documentElement.style.setProperty(`--${k}`, `${g[k]}px`);
+}
+window.orbit.on('config', (c) => { cfg = c; applyMargins(c.margins); render(); });
+window.orbit.on('margins', (g) => { applyMargins(g); spread(); });
 window.orbit.on('metrics', (data) => {
   for (const [k, v] of Object.entries(data)) {
     if (!v) continue;
