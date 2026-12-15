@@ -5,6 +5,6 @@
   "autostart": true,
   "accent": "#ff9f0a",
   "interval": 2000,
-  "hoverOpen": 5000,
+  "hoverOpen": 1500,
   "modules": ["apps", "claude", "system"]
 }

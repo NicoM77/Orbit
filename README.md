@@ -24,22 +24,24 @@
 Orbit floats a few pixels from the screen edge and only grows when you ask it to.
 
 1. **Idle**: a single logo tile, vertically centred on the edge. Nothing else.
-2. **Hover**: the tile stretches top to bottom into a narrow rail. Click any icon to launch it right away.
-3. **Click** an empty spot (or keep hovering for 5 s): the 360 px panel opens with every module in full.
+2. **Hover**: the tile stretches top to bottom into a narrow rail, its icons centred on the edge. Click any icon to launch it right away.
+3. **Click** an empty spot (or keep hovering for 1.5 s): the 360 px panel opens beside the rail.
+
+The rail and the panel are two separate columns: opening the panel or a growing session list never moves an icon in the rail. Each module decides where it appears; by default the apps live only in the rail and the Claude sessions only in the panel.
 
 Move the mouse away, press `Esc` or click elsewhere and it folds back to the logo. The pin keeps it open.
 
-## What is in the panel
+## What is in it
 
 <img src="docs/panel.png" align="right" width="300" alt="The open Orbit panel">
 
-**Apps** launch programs, folders, files and URLs. A small dot under an icon means the program is running. Every item can use its own icon.
+**Apps** (rail) launch programs, folders, files and URLs. A small dot under an icon means the program is running. Every item can use its own icon.
 
-**Claude sessions** lists your most recent Claude Code sessions with their state: working, waiting for you, or idle. In the rail they collapse into one icon with a badge counting the sessions that wait for you. A click opens the session in the Claude app.
+**Claude sessions** (panel) lists your most recent Claude Code sessions with their state: working, waiting for you, or idle. A click opens the session in the Claude app.
 
-**System** shows CPU, memory and disk as bars, line charts, meters or rings, with a compact ring in the rail.
+**System** (both) shows CPU, memory and disk as bars, line charts, meters or rings in the panel, with a compact ring in the rail.
 
-**Search** filters everything as you type; `Enter` launches the first hit.
+**Search** filters the panel as you type, apps included: they appear as hits on top. `Enter` launches the first hit.
 
 Everything is defined by plain files in one folder, so you can add your own modules, icons and scripts, and take the whole setup to another PC.
 
@@ -62,7 +64,7 @@ The builds are not code-signed, so Windows SmartScreen asks once on first start:
 |---|---|
 | Hover the logo | The rail unfolds |
 | Click an icon in the rail | Launch it |
-| Click empty space, or hover 5 s | Open the panel |
+| Click empty space, or hover 1.5 s | Open the panel |
 | `Ctrl+Alt+Space` | Toggle the panel with the search focused |
 | Type, then `Enter` | Launch the first match |
 | `Esc` or click elsewhere | Back to the logo |
@@ -96,12 +98,18 @@ config/
   "autostart": true,            // start with Windows
   "accent": "#ff9f0a",
   "interval": 2000,             // chart sampling in ms
-  "hoverOpen": 5000,            // open the panel after hovering this long, 0 = never
+  "hoverOpen": 1500,            // open the panel after hovering this long, in ms; 0 = never
   "modules": ["apps", "claude", "system"]   // order; omit to load every folder alphabetically
 }
 ```
 
-Any module can be switched off with `"hidden": true` in its `module.json`.
+Every `module.json` also takes these fields:
+
+| Field | Meaning |
+|---|---|
+| `"hidden": true` | Switches the module off. |
+| `"rail": false` | Keeps the module out of the rail (mini sidebar). |
+| `"panel": false` | Keeps the module out of the panel. Shortcuts then still show up there as search hits. |
 
 ### Module type `shortcuts`
 
@@ -112,6 +120,7 @@ Programs, folders, files, URLs or commands.
   "type": "shortcuts",
   "title": "Apps",
   "color": "#ff9f0a",
+  "panel": false,
   "items": [
     {
       "name": "Chrome",
@@ -143,6 +152,7 @@ A script returns the rows, for example the active Claude sessions.
   "type": "list",
   "title": "Claude · Sessions",
   "color": "#64d2ff",
+  "rail": false,
   "icon": "spark",
   "script": "sessions.js",
   "interval": 5000,
@@ -163,7 +173,7 @@ module.exports = async ({ module, dir, os, fs, path, shell }) => [
 ];
 ```
 
-Rows only appear in the open panel, each with a coloured state dot. With an `icon`, the rail shows one icon for the whole module: an orange badge counts `waiting` and `error` rows, and a blue dot pulses while one is `running`. A row's `target` opens like a shortcut target; `claude://resume?session=<id>` opens that session in the Claude desktop app.
+Rows only appear in the open panel, each with a coloured state dot. If the module is in the rail (no `"rail": false`) and has an `icon`, the rail shows one icon for the whole module: an orange badge counts `waiting` and `error` rows, and a blue dot pulses while one is `running`. A row's `target` opens like a shortcut target; `claude://resume?session=<id>` opens that session in the Claude desktop app.
 
 ### Module type `charts`
 

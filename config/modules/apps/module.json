@@ -2,6 +2,7 @@
   "type": "shortcuts",
   "title": "Apps",
   "color": "#ff9f0a",
+  "panel": false,
   "items": [
     {
       "name": "Outlook",
