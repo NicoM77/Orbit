@@ -24,42 +24,50 @@ svg { display: block; }
 ::selection { background: var(--accent); color: #000; }
 .num { font-family: var(--num); font-variant-numeric: tabular-nums; }
 
-/* ---------- shell: idle square → full-height rail → open panel ---------- */
+/* ---------- shell: idle square → full-height rail → open panel ----------
+   The box always has its full size and stays put; what animates is its clip (inset from top/bottom and
+   from the inner side). Moving or resizing the box itself snapped its content to alternating half pixels,
+   which made the icons wobble while it grew. */
+@property --ct { syntax: '<length>'; inherits: true; initial-value: 0px; }   /* clip from top and bottom */
+@property --cx { syntax: '<length>'; inherits: true; initial-value: 0px; }   /* clip from the inner side */
 .orbit {
-  position: fixed; top: calc(var(--top) + var(--full) / 2); right: var(--edge);
-  transform: translateY(-50%);
-  width: calc(var(--rail) + 2px); height: var(--tab);
-  overflow: hidden;
-  background: var(--bg); border: 1px solid var(--line2); border-radius: var(--radius);
-  box-shadow: 0 8px 24px -10px rgba(0, 0, 0, .6);
-  transition: width .38s var(--shrink), height .5s var(--shrink) .16s, border-color .3s;
+  --ct: calc(var(--full) / 2 - var(--tab) / 2);
+  --cx: calc(var(--open) - var(--rail));
+  position: fixed; top: var(--top); right: var(--edge);
+  width: calc(var(--open) + 2px); height: var(--full);
+  background: var(--line2);                       /* shows as the 1px border around the body */
+  clip-path: inset(var(--ct) 0 var(--ct) var(--cx) round var(--radius));
+  transition: --cx .38s var(--shrink), --ct .5s var(--shrink) .16s, background-color .3s;
 }
-[data-side="left"] .orbit { right: auto; left: var(--edge); }
-.orbit.is-rail, .orbit.is-open { height: var(--full); transition: width .55s var(--grow), height .7s var(--grow), border-color .3s; }
+[data-side="left"] .orbit { right: auto; left: var(--edge); clip-path: inset(var(--ct) var(--cx) var(--ct) 0 round var(--radius)); }
+.orbit.is-rail, .orbit.is-open { --ct: 0px; transition: --cx .55s var(--grow), --ct .7s var(--grow), background-color .3s; }
 .orbit.is-rail { cursor: pointer; }
-.orbit.is-open { width: calc(var(--open) + 2px); }
-.orbit:not(.is-rail):not(.is-open):hover { border-color: var(--fg3); }
+.orbit.is-open { --cx: 0px; }
+.orbit:not(.is-rail):not(.is-open):hover { background: var(--fg3); }
+.orbit__body {
+  position: absolute; inset: 0; background: var(--bg);
+  clip-path: inset(calc(var(--ct) + 1px) 1px calc(var(--ct) + 1px) calc(var(--cx) + 1px) round calc(var(--radius) - 1px));
+}
+[data-side="left"] .orbit__body { clip-path: inset(calc(var(--ct) + 1px) calc(var(--cx) + 1px) calc(var(--ct) + 1px) 1px round calc(var(--radius) - 1px)); }
 
+/* the logo rides on the top edge of the clip */
 .orbit__tab {
-  position: absolute; z-index: 3; right: 0; top: calc(var(--tab) / 2 - 1px);
-  width: var(--rail); height: 44px; margin-top: -22px;
+  position: absolute; z-index: 3; right: 1px; top: 4px;
+  width: var(--rail); height: 44px; transform: translateY(var(--ct));
   display: grid; place-items: center; color: var(--fg);
 }
-[data-side="left"] .orbit__tab { right: auto; left: 0; }
+[data-side="left"] .orbit__tab { right: auto; left: 1px; }
 .logo { width: 24px; height: 24px; }
 .logo .track { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
 .logo .moon { fill: var(--accent); }
 
-.orbit__inner {
-  position: absolute; right: 0; top: 50%; transform: translateY(-50%);
-  width: var(--open); height: calc(var(--full) - 2px);
-  display: flex;
-}
-[data-side="left"] .orbit__inner { right: auto; left: 0; flex-direction: row-reverse; }
+.orbit__inner { position: absolute; top: 1px; bottom: 1px; right: 1px; width: var(--open); display: flex; }
+[data-side="left"] .orbit__inner { right: auto; left: 1px; flex-direction: row-reverse; }
 
 /* ---------- big sidebar (panel): visible only when open ---------- */
 .orbit__panel { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.orbit__scroll { flex: 1; overflow: hidden auto; scrollbar-width: none; }
+.orbit__scroll { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden auto; scrollbar-width: none; }
+.panel__list { margin: auto 0; padding: 6px 0; }          /* same centring as .rail__list */
 .orbit.is-open .orbit__scroll { scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
 .prow {
   position: relative; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 4px 0 18px;
